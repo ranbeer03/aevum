@@ -244,10 +244,66 @@ the procedural pit; once a model loads they are re-placed against its real
 bounding box, high on the terraces so the glow rakes down them, and the sun is
 re-aimed at the model's mass rather than the world origin.
 
+> **The collar renders face-down.** Every one of its triangles is wound so its
+> normal points down (measured: 114,396 down, 0 up), so with the default
+> front-face culling it is invisible from above and visible only from beneath.
+> From the usual camera angles you see through it to the range. It has not
+> been flipped, because that would change the approved look around the
+> sculpt's edge; flipping is a one-line winding change in `buildCollar`
+> (`push(a, b, c)` / `push(b, d, c)`) and wants a visual review when done.
+
+### The camera never goes into the world
+
+The camera flies straight lines between stops, eases after them, drifts, and
+swings with the pointer, and a straight line between two vantages can pass
+through the hill. Every frame, after the full pose is worked out, `groundAt`
+gives the height of the solid world under the camera: the range, the sculpt's
+top surface from the same heightfield the collar is built from, and the
+collar itself (counted as solid even though it renders face-down, so its
+underside is never seen). Checked against rays cast onto the real meshes:
+within a few tenths of a unit over the sculpt and the range.
+
+The camera is held at least 1 unit above the ground under it and 0.6 above the
+ground within 4.5 units around it. That clearance is eased in over a few frames
+so it rides a slope smoothly, and a hard floor 0.55 above the ground (just past
+the 0.5 near plane) is applied at once so the easing can never let it in. Once
+clear it floats back down slowly. Measured over every page-pair flight, full
+scrolls and pointer swings to all four corners at every stop: on desktop the
+camera would have gone in on 312 frames and was held clear on all of them;
+closest approach 0.55; at rest the approved stops move at most 0.3 units.
+
+The `basin` stop (Who We Are's opening, the Emirates on Home) stood 0.4 units
+inside the range and under the collar. It is now at y 18.8, where the pointer's
+drift down the slope no longer reaches the ground.
+
 > One thing to know if you swap the model: bench colours in `buildTerrain` are
 > gated on `carve`. With a sculpt loaded there is no procedural pit, and
 > painting that ring pale turned the apron into a white plate for the model to
 > sit on. Phones still get the bench colours, because they still get the pit.
+
+### Where a page change leaves the reader
+
+- **A link (push or replace)** lands at the top, or at its `#hash` target,
+  placed at the swap and again once ScrollTrigger has refreshed (measured at
+  the swap alone, a hash landed about 20px short).
+- **Back and forward** return to where the reader was. motion.js keeps its own
+  position per history entry, keyed on the entry that was current when the
+  page was shown: on Back, history moves first, and the router's saved value
+  was being overwritten by a scroll event from the outgoing page.
+- **ScrollTrigger's scroll memory is cleared** before every refresh. It
+  restores the position it recorded around a refresh, which after a page
+  change was the old page's: a short new page was scrolled to its bottom.
+- **Lenis is re-measured** (`resize()`) before every placement, and stopped
+  while the outgoing page exits. It clamps to the page height it last
+  measured, which is the old page's until its observer catches up.
+- The contact form's script carries `data-astro-rerun`. Astro runs an inline
+  script once per visit, keyed on its text, so on a second arrival by an
+  in-site link the form had no validation, no submit and no commodity
+  preselect.
+
+Checked with a matrix that clicks every internal link on every page from where
+it sits, then goes Back: page, landing position, no drift afterwards,
+commodity preselect, and the position restored on Back.
 
 ### How a page arrives
 

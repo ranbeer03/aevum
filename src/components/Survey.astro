@@ -67,7 +67,7 @@ const List = ordered ? 'ol' : 'ul';
   }
   .survey--compact .survey__copy { font-size: var(--size-body); }
   @media (hover: hover) {
-    .survey__item:hover .survey__copy { color: var(--text); transition-duration: 0.7s; transition-delay: 80ms; }
+    :global(html:not(.is-scrolling)) .survey__item:hover .survey__copy { color: var(--text); transition-duration: 0.7s; transition-delay: 80ms; }
   }
 
   /* hidden until drawn (motion.js plays the survey and adds .in) */

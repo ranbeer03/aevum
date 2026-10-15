@@ -58,16 +58,39 @@ function onAnchorClick(e) {
   if (!el) return;
   e.preventDefault();
   e.stopPropagation();
-  history.replaceState(null, '', a.hash);
+  // keep the entry's state: replacing it with null wiped the index the router
+  // and the position memory key on, so Back to this page lost its place
+  history.replaceState(history.state, '', a.hash);
   scrollTo(el);
 }
 
-// A new page starts at the top, or at its hash, instantly and before paint.
-// Animating this while the view transition is still running looks like a
-// glitch; the transition itself is the movement.
+// Where a page change leaves the reader. A new page (a link, push or replace)
+// starts at the top, or at its #hash, instantly and before paint. Back and
+// forward keep the position the router restored from history: resetting it
+// to the top threw away where the reader had been. Either way Lenis is
+// synced to it, so its glide from the old page cannot carry on into the new.
+//
+// The position for back and forward is kept here, per history entry, rather
+// than trusted to the router: its saved value was overwritten by a scrollend
+// from the outgoing page during the transition, so Back often returned to a
+// different place, or to the bottom of the shorter page just left.
+let navType = 'push';
+const positions = new Map(); // history entry index -> scrollY
+const entry = () => history.state?.index ?? 0;
+function hashTarget() {
+  return location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+}
 function placeScroll() {
-  const el = location.hash && document.querySelector(location.hash);
-  const y = el ? el.getBoundingClientRect().top + scrollY : 0;
+  let y;
+  if (navType === 'traverse') y = positions.get(entry()) ?? scrollY;
+  else { const el = hashTarget(); y = el ? el.getBoundingClientRect().top + scrollY : 0; }
+  // Lenis still holds the outgoing page's height until its observer catches
+  // up, and clamps to it: Back into a long page landed at the bottom of the
+  // short one just left. Measure the new page first.
+  jumpTo(y);
+}
+function jumpTo(y) {
+  lenis?.resize();
   window.scrollTo(0, y);
   lenis?.scrollTo(y, { immediate: true, force: true });
 }
@@ -596,6 +619,8 @@ function initNav() {
 let scrubTimer = 0;
 
 function boot() {
+  navigating = false;
+  shownEntry = entry();
   initLenis();
   initWorld();
   initNav();
@@ -614,7 +639,20 @@ function boot() {
       initScrub();
       initRail();
       initHover();
+      // ScrollTrigger restores the scroll position it recorded around a
+      // refresh, and after a page change that record is the OLD page's: it
+      // scrolled a short new page to its bottom. Forget it, refresh, and put
+      // the reader back where this page change meant them to be.
+      ScrollTrigger.clearScrollMemory();
+      const y = scrollY;
       ScrollTrigger.refresh();
+      // A #hash is placed again now the layout has settled: measured at the
+      // swap, it landed some 20px short. The same on a first visit, where the
+      // browser jumped to the hash before the preloader had even lifted.
+      // Back/forward is placed again too: the page can still be settling at
+      // the swap, and a deep position was capped at its shorter early height.
+      if (navType === 'traverse' || hashTarget()) placeScroll();
+      else if (Math.abs(scrollY - y) > 1) jumpTo(y);
       measureAnchors();
     }, 0);
   });
@@ -645,6 +683,14 @@ document.addEventListener('astro:before-preparation', (e) => {
   // twitches toward the wrong stop before setting off for the right one.
   World.hold();
   entered = false;
+  navType = e.navigationType;
+  navigating = true;
+  // Remember where the reader was on the page being left, and stop the
+  // smooth scroll so the old page cannot keep gliding through the exit.
+  // For back/forward history already points at the destination, so the
+  // outgoing page's position was recorded as it scrolled (below).
+  if (navType !== 'traverse') positions.set(shownEntry, scrollY);
+  lenis?.stop();
   const load = e.loader;
   e.loader = () => Promise.all([exitPage(), load()]);
 });
@@ -673,6 +719,17 @@ document.addEventListener('astro:before-swap', (e) => {
 // after-swap runs synchronously against the new DOM, before it is painted, so
 // the entrance starts on the same frame the page appears.
 document.addEventListener('astro:after-swap', () => {
+  shownEntry = entry();
+  lenis?.start();
   placeScroll();
   enterPage();
 });
+
+// Keep the shown page's position up to date as the reader scrolls, so a back
+// or forward to it later has the true value. Keyed on the entry that was
+// current when the page was SHOWN, not on history.state at the time of the
+// event: on Back, history moves first, and a scroll event from the outgoing
+// (shorter) page then landed under the destination's key and clamped it.
+let shownEntry = entry();
+let navigating = false;
+addEventListener('scroll', () => { if (!navigating) positions.set(shownEntry, scrollY); }, { passive: true });

@@ -1,9 +1,11 @@
 // Commodity catalogue. Adding a commodity means adding an object here and
 // dropping its image in /public/media/. The page renders them in order.
 //
-// `specs` values stay null until the confirmed grade sheets arrive. Never
-// invent numbers here. Replace null with the real figure (for example
-// '>= 62%') as each one is confirmed; the row appears automatically.
+// `specs` lists each parameter. With no figures it renders as a list of the
+// parameters specified per contract. Once a confirmed sheet arrives, give rows
+// `spec` (guaranteed) and/or `typical`, plus `unit` and an optional `group`,
+// and the block renders a table instead. Never invent numbers here: every
+// figure comes from a producer's certificate.
 
 export const commodities = [
   {
@@ -17,15 +19,35 @@ export const commodities = [
       'Clinker is the intermediate product of cement making: limestone and clay fired in a rotary kiln at around 1,450 °C into dense grey nodules. It travels dry and stores without setting, so clinker, not finished cement, is what moves in bulk between plants.',
     body:
       'We supply Ordinary Portland clinker from established UAE producers, with low-alkali and sulphate-resistant grades against buyer specification. Every cargo is sold on a defined chemistry and independently inspected at handover.',
+    // From the producer's OPC clinker certificate of 12 October 2026: the
+    // range column is the guarantee, the typical column that batch's analysis.
+    specStandard:
+      'Suitable for Ordinary Portland Cement to BS EN 197-1:2011 CEM I 42.5N and ASTM C150:2012 Type I.',
     specsNote:
-      'Full grade sheets and certificates of analysis are available on request. Cargo is shipped dry, to contract specification. Typical parameters specified per contract:',
+      'Chemistry to ASTM C114, phases by Bogue calculation. Typical values are from a recent certificate of analysis, and a certificate travels with every cargo.',
     specs: [
-      { param: 'C₃S (alite) content', value: null },
-      { param: 'Free lime (CaO)', value: null },
-      { param: 'Alkali content (Na₂O eq.)', value: null },
-      { param: 'MgO', value: null },
-      { param: 'Lime saturation factor', value: null },
-      { param: 'Moisture', value: null },
+      { group: 'Chemical parameters', param: 'Loss on ignition (LOI)', spec: 'max 0.50', typical: '0.22', unit: '%' },
+      { group: 'Chemical parameters', param: 'Insoluble residue (IR)', spec: 'max 0.50', typical: '0.14', unit: '%' },
+      { group: 'Chemical parameters', param: 'Silicon dioxide (SiO₂)', spec: '20.00–22.00', typical: '21.56', unit: '%' },
+      { group: 'Chemical parameters', param: 'Aluminium oxide (Al₂O₃)', spec: '4.80–5.80', typical: '5.35', unit: '%' },
+      { group: 'Chemical parameters', param: 'Ferric oxide (Fe₂O₃)', spec: '3.50–4.50', typical: '3.86', unit: '%' },
+      { group: 'Chemical parameters', param: 'Calcium oxide (CaO)', spec: 'min 65.0', typical: '65.92', unit: '%' },
+      { group: 'Chemical parameters', param: 'Magnesium oxide (MgO)', spec: 'max 2.50', typical: '1.52', unit: '%' },
+      { group: 'Chemical parameters', param: 'Sulphur trioxide (SO₃)', spec: 'max 1.0', typical: '0.50', unit: '%' },
+      { group: 'Chemical parameters', param: 'Chloride (Cl)', spec: 'max 0.10', typical: '0.01', unit: '%' },
+      { group: 'Chemical parameters', param: 'Total alkalis (Na₂O eq.)', spec: 'max 0.75', typical: '0.59', unit: '%' },
+      { group: 'Chemical parameters', param: 'Free lime', spec: 'max 2.00', typical: '1.02', unit: '%' },
+      { group: 'Chemical modules', param: 'Lime saturation factor (LSF)', spec: 'min 93.5', typical: '95.27', unit: '%' },
+      // ratios: the certificate prints % against these, which they are not
+      { group: 'Chemical modules', param: 'Silica modulus (SM)', spec: 'max 2.55', typical: '2.34' },
+      { group: 'Chemical modules', param: 'Alumina modulus (AM)', spec: 'max 1.60', typical: '1.39' },
+      { group: 'Chemical modules', param: 'Tricalcium silicate (C₃S)', spec: 'min 55.0', typical: '63.04', unit: '%' },
+      { group: 'Chemical modules', param: 'Dicalcium silicate (C₂S)', spec: '12.0–20.0', typical: '14.25', unit: '%' },
+      { group: 'Chemical modules', param: 'Tricalcium aluminate (C₃A)', spec: 'min 7.0', typical: '7.65', unit: '%' },
+      { group: 'Chemical modules', param: 'Tetracalcium aluminoferrite (C₄AF)', spec: '10.00–14.00', typical: '11.75', unit: '%' },
+      { group: 'Size distribution', param: 'Over 25 mm', typical: '13.60', unit: '%' },
+      { group: 'Size distribution', param: 'Passing 5 mm screen', typical: '23.70', unit: '%' },
+      { group: 'Size distribution', param: 'Litre weight (12.5 to 5 mm)', typical: '1300', unit: 'g/l' },
     ],
     applications: [
       'Cement grinding plants',
@@ -50,11 +72,11 @@ export const commodities = [
     specsNote:
       'Full grade sheets and certificates of analysis are available on request. Granulometry is cut to customer-specified fractions. Typical parameters specified per contract:',
     specs: [
-      { param: 'CaCO₃ content', value: null },
-      { param: 'SiO₂ (silica)', value: null },
-      { param: 'MgO', value: null },
-      { param: 'Moisture', value: null },
-      { param: 'Granulometry', value: null },
+      { param: 'CaCO₃ content' },
+      { param: 'SiO₂ (silica)' },
+      { param: 'MgO' },
+      { param: 'Moisture' },
+      { param: 'Granulometry' },
     ],
     applications: [
       'Cement raw meal',

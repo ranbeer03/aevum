@@ -424,10 +424,10 @@ p { text-wrap: pretty; }
    lamp glides behind the pointer; `.rake-jump` drops the glide for the frame
    the pointer enters, so it appears where the pointer is. TEXT ROWS take a
    typographic hover instead (`.ledger-row`, below). */
-/* hover is paused while the page scrolls (motion.js sets .is-scrolling) */
-@media (hover: hover) {
-  html.is-scrolling body { pointer-events: none; }
-}
+/* The surface hovers below (lamp, lean-in, row washes) pause while the page
+   moves under a still pointer: motion.js sets html.is-scrolling. Only those
+   effects pause. Disabling pointer events instead swallowed every click made
+   while the smooth scroll was still gliding. */
 @property --mx { syntax: '<length>'; inherits: true; initial-value: 0px; }
 @property --my { syntax: '<length>'; inherits: true; initial-value: 0px; }
 
@@ -463,9 +463,9 @@ p { text-wrap: pretty; }
     transform-origin: left;
     transition: transform 0.8s var(--ease-soft);
   }
-  .ledger-row:hover::after { opacity: 1; transition-duration: 0.8s; transition-delay: 80ms; }
-  .ledger-row:hover > * { color: var(--text); transition-duration: 0.7s; transition-delay: 80ms; }
-  .ledger-row:hover > :first-child::after { transform: scaleX(1); transition-duration: 1s; transition-delay: 80ms; }
+  html:not(.is-scrolling) .ledger-row:hover::after { opacity: 1; transition-duration: 0.8s; transition-delay: 80ms; }
+  html:not(.is-scrolling) .ledger-row:hover > * { color: var(--text); transition-duration: 0.7s; transition-delay: 80ms; }
+  html:not(.is-scrolling) .ledger-row:hover > :first-child::after { transform: scaleX(1); transition-duration: 1s; transition-delay: 80ms; }
 }
 
 /* ============================================================
@@ -512,13 +512,13 @@ p { text-wrap: pretty; }
   pointer-events: none;
 }
 .rake-jump { transition: none !important; }
-.is-lit .media::after, .media.is-lit::after { opacity: 1; }
+html:not(.is-scrolling) .is-lit .media::after, html:not(.is-scrolling) .media.is-lit::after { opacity: 1; }
 /* and the photograph leans in toward the reader, slowly enough to read as
    weight rather than a jump. On the inner layer (the frame clips it, so the
    frame holds still): the image itself is GSAP's, which writes an inline
    `scale: none` over it. */
 @media (hover: hover) {
-  .media:hover .media__inner { scale: 1.04; }
+  html:not(.is-scrolling) .media:hover .media__inner { scale: 1.04; }
 }
 @media (hover: none) {
   .media::after { display: none; }

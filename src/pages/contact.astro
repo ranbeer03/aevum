@@ -100,7 +100,10 @@ import { commodities } from '../data/commodities.js';
     </div>
   </section>
 
-  <script define:vars={{ FORM_KEY, email: contact.email }}>
+  <!-- data-astro-rerun: Astro runs an inline script once per visit, keyed on
+       its text, so on a second arrival by an in-site link the form was dead
+       (no validation, no submit, no commodity preselect) -->
+  <script data-astro-rerun define:vars={{ FORM_KEY, email: contact.email }}>
     const form = document.getElementById('enquiry-form');
     const status = document.getElementById('form-status');
     const submitBtn = form.querySelector('button[type="submit"]');

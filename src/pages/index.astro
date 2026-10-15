@@ -164,8 +164,9 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
         <div class="chain__ship" data-clip-stage="vessel" aria-hidden="true"></div>
         <p class="lede chain__lede">
           Sourcing, inspection, trucking, stockpiling and shipping run through
-          one desk. A delay at the crusher, the weighbridge or the berth is
-          ours to resolve.
+          one desk, under one contract. You deal with a single counterparty
+          from the quarry gate to the grinding mill, and a delay at the
+          crusher, the weighbridge or the berth is ours to resolve.
         </p>
       </div>
     </div>
@@ -397,7 +398,9 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
     width: min(100%, 46rem, calc(46svh * 640 / 368));
     aspect-ratio: 640 / 368;
   }
-  .chain__lede { max-width: 36ch; }
+  /* as wide as the ship above it, so the copy closes the column rather than
+     sitting under it as a narrow scrap */
+  .chain__lede { max-width: min(100%, 46rem, calc(46svh * 640 / 368)); }
   /* -------- the services ledger, on the ivory plate */
   .chain__heading { font-size: var(--size-h1); margin-bottom: var(--space-block); }
   .chain__rows { position: relative; }
@@ -437,7 +440,7 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
   }
   .chain__row.passed::before { background: var(--accent); }
   @media (hover: hover) {
-    .chain__row:hover::before { background: var(--accent); transition-duration: 0.9s; transition-delay: 80ms; }
+    :global(html:not(.is-scrolling)) .chain__row:hover::before { background: var(--accent); transition-duration: 0.9s; transition-delay: 80ms; }
   }
   /* status by weight of ink, not by the interactive colour */
   .chain__name { font-size: var(--size-h3); color: var(--text-dim); }

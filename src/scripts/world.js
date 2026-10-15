@@ -89,7 +89,10 @@ const STOPS = {
   // looking along the haul roads from behind the hill
   spiral:    { pos: [30, 9, -74],   look: [4, 4, -30],   fog: 0.0100, deep: 0.70, kiln: 0.7 },
   // wide and high again, the working quarry read whole
-  basin:     { pos: [23.5, 15.1, 20.7],   look: [14.3, 13.7, -20.4],   fog: 0.0065, deep: 0.55, kiln: 0.35 },
+  // raised from 15.1: there the camera stood inside the ground (0.4 under
+  // the range, 1.2 under the collar sheet), looking out from beneath it. At
+  // 18.8 the pointer's drift down the slope no longer reaches the ground.
+  basin:     { pos: [23.5, 18.8, 20.7],   look: [14.3, 13.7, -20.4],   fog: 0.0065, deep: 0.55, kiln: 0.35 },
   // down at its foot, the terraces rising over you
   floor:     { pos: [22, 28.9, 5.6],    look: [6.9, 9, -9.2],  fog: 0.0120, deep: 0.92, kiln: 1.00 },
 
@@ -347,6 +350,66 @@ function sampleModelHeights(model) {
   return { origin, eu, ev, height, dist, box, reach: Math.max(4, Math.round(REACH / cell)) };
 }
 
+/* ---- the ground under the camera
+   The camera flies straight lines between stops, eases after them, and swings
+   with the pointer, and a straight line between two vantages can pass through
+   the hill: a page flight from one side of the quarry to the other went
+   inside the sculpt and showed it from beneath. groundAt is how high the solid
+   world stands at (x, z): the range, the sculpt's own top surface (sampled
+   when the model loads), and the collar joining them, exactly as built.   */
+const GROUND_N = makeNoise(11); // the range and collar are built from it too
+let groundField = null;
+let groundCarved = true;
+function groundAt(x, z) {
+  let g = terrainHeight(x, z, GROUND_N, groundCarved);
+  const f = groundField;
+  if (!f) return g;
+  const dx = x - f.origin.x, dz = z - f.origin.z;
+  const u = (dx * f.eu.x + dz * f.eu.z) / (f.eu.x * f.eu.x + f.eu.z * f.eu.z);
+  const v = (dx * f.ev.x + dz * f.ev.z) / (f.ev.x * f.ev.x + f.ev.z * f.ev.z);
+  if (u < 0 || v < 0 || u >= 1 || v >= 1) return g;
+  const fx = u * (FIELD - 1), fy = v * (FIELD - 1);
+  const x0 = Math.min(FIELD - 2, fx | 0), y0 = Math.min(FIELD - 2, fy | 0);
+  const tx = fx - x0, ty = fy - y0;
+  // Each of the four surrounding samples gives the surface it carries (the
+  // sculpt, or the collar easing its edge down to the range), blended as the
+  // meshes are, so the estimate follows the real ground: checked against
+  // rays cast onto the meshes, within a few tenths of a unit.
+  const t = terrainHeight(x, z, GROUND_N, false) - 0.5;
+  let surf = 0, wsum = 0;
+  for (let k = 0; k < 4; k++) {
+    const i = (y0 + (k >> 1)) * FIELD + x0 + (k & 1);
+    const w = ((k & 1) ? tx : 1 - tx) * ((k >> 1) ? ty : 1 - ty);
+    const d = f.dist[i];
+    if (d === Infinity) continue;
+    const m = d === 0 ? 1 : 1 - smooth(0, 1, Math.min(1, d / f.reach));
+    // buildCollar leaves out the triangles it reckons are buried (m over
+    // .985 against the sculpt, under .015 below the range): no ground there
+    if (d > 0 && (m > 0.985 || m < 0.015)) continue;
+    surf += (t + (f.height[i] - t) * m) * w;
+    wsum += w;
+  }
+  if (wsum > 0) g = Math.max(g, surf / wsum + 0.4);
+  return g;
+}
+// The ground around a point, not just under it, so the camera never grazes a
+// bench wall beside it either.
+function groundNear(x, z, r = 3) {
+  return Math.max(
+    groundAt(x, z),
+    groundAt(x + r, z), groundAt(x - r, z),
+    groundAt(x, z + r), groundAt(x, z - r),
+  );
+}
+// Enough to keep the near plane (0.5) out of the rock, and no more: the
+// approved stops sit as close as 1.8 units above the ground, and a larger
+// margin would have moved them.
+const CLEAR_UNDER = 1;
+const CLEAR_NEAR = 0.6;
+// the line it can never cross, however fast the pose moves: just past the
+// near plane, applied at once
+const CLEAR_HARD = 0.55;
+
 // Carry the sampled heights outward. The pass a cell is filled on is its
 // distance from the silhouette in cells, which is exactly the falloff the
 // collar needs, so the blend comes free with the extension.
@@ -536,6 +599,7 @@ const state = {
   lambda: 4.5,      // damp rate; briefly lowered for page flights
   clock: 0,
   intro: null,      // the first-load move while it runs
+  lift: 0,          // how far the camera is held up out of the ground
 };
 const INTRO_MS = 3400;
 
@@ -596,11 +660,10 @@ function build(canvas) {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    canvas.closest('.world')?.remove();
-    state.ready = false;
-  });
+  // A lost context (Safari drops them after long idle or under memory
+  // pressure) is left to three.js: it skips drawing while lost and rebuilds
+  // everything on restore. Removing the world here also stopped the frame
+  // loop, and with it the ship clip, for the rest of the visit.
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(C.fogSurface.clone(), 0.014);
@@ -647,7 +710,8 @@ function build(canvas) {
   // Carve the procedural pit only when no sculpted model will provide one.
   // Keyed on shouldLoadModel(), not MODEL_URL: phones skip the model, so they
   // must still get a quarry carved into the terrain.
-  const terrain = buildTerrain(makeNoise(11), !shouldLoadModel());
+  groundCarved = !shouldLoadModel();
+  const terrain = buildTerrain(GROUND_N, groundCarved);
   terrain.name = 'terrain'; // named so World.loadModel can swap it out
   scene.add(terrain);
 
@@ -958,6 +1022,24 @@ function frame(now) {
     _off.y += (-state.pointerSmooth.y * _off.length() * 0.06 + Math.sin(t * 0.22) * 0.35) * drift * still;
     _a.addVectors(state.look, _off);
 
+    // Never inside the world. Wherever the eased pose, the flight or the
+    // pointer puts the camera, it is lifted clear of the ground under and
+    // around it: at once when it would go in, eased back down once it is
+    // clear, so it rises over the hill rather than through it and never dips.
+    // Two tiers, so it rides the ground smoothly: the comfortable clearance is
+    // eased in over a few frames (snapped to, it followed every ripple of the
+    // slope as the pointer swung the view), and a hard floor just past the
+    // near plane is applied at once so the easing can never let it in.
+    // the eased clearance looks a little further out than the hard floor, so
+    // it starts to rise before a slope arrives rather than after
+    const under = groundAt(_a.x, _a.z), near = groundNear(_a.x, _a.z);
+    const want = Math.max(0, under + CLEAR_UNDER - _a.y, groundNear(_a.x, _a.z, 4.5) + CLEAR_NEAR - _a.y);
+    const hard = Math.max(0, near + CLEAR_HARD - _a.y);
+    const rate = want > state.lift ? 14 : 2.5;
+    state.lift += (want - state.lift) * Math.min(1, dt * rate);
+    state.lift = Math.max(state.lift, hard);
+    _a.y += state.lift;
+
     state.camera.position.copy(_a);
     state.camera.lookAt(state.look);
   }
@@ -1199,7 +1281,8 @@ export const World = {
     }
     const field = sampleModelHeights(model);
     extend(field);
-    const collar = buildCollar(makeNoise(11), field);
+    groundField = field;
+    const collar = buildCollar(GROUND_N, field);
     if (collar) state.scene.add(collar);
 
     // Move the light onto the sculpt. Everything below was positioned for the
