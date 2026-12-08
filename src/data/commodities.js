@@ -1,19 +1,20 @@
 // Commodity catalogue. Adding a commodity means adding an object here and
-// dropping its image in /public/media/. The page renders them in order.
+// dropping its image in /public/media/. Each gets a card on /commodities, its
+// own page at /commodities/<slug>, and its sheet as /downloads/<slug>.pdf.
 //
-// `specs` lists each parameter. With no figures it renders as a list of the
-// parameters specified per contract. Once a confirmed sheet arrives, give rows
-// `spec` (guaranteed) and/or `typical`, plus `unit` and an optional `group`,
-// and the block renders a table instead. Never invent numbers here: every
-// figure comes from a producer's certificate.
+// `specs` is the quality parameters table, one row per parameter: `group`,
+// `param`, `unit`, and `spec` (guaranteed, 'max 0.50' / 'min 65.0' /
+// '20.00–22.00') and `typical` once confirmed. A row without them shows a
+// dash. Never invent numbers here: every figure comes from a producer's
+// certificate.
 
 export const commodities = [
   {
     slug: 'clinker',
     name: 'Cement Clinker',
-    image: '/media/clinker-macro.jpg',
+    image: '/media/clinker-macro.webp',
     imageAlt: 'Grey cement clinker nodules in close detail, lit by warm side light',
-    panelImage: '/media/clinker-panel.jpg',
+    panelImage: '/media/clinker-panel.webp',
     panelImageAlt: 'Stockpile of cement clinker under dramatic dusk light',
     intro:
       'Clinker is the intermediate product of cement making: limestone and clay fired in a rotary kiln at around 1,450 °C into dense grey nodules. It travels dry and stores without setting, so clinker, not finished cement, is what moves in bulk between plants.',
@@ -44,7 +45,7 @@ export const commodities = [
       { group: 'Chemical modules', param: 'Tricalcium silicate (C₃S)', spec: 'min 55.0', typical: '63.04', unit: '%' },
       { group: 'Chemical modules', param: 'Dicalcium silicate (C₂S)', spec: '12.0–20.0', typical: '14.25', unit: '%' },
       { group: 'Chemical modules', param: 'Tricalcium aluminate (C₃A)', spec: 'min 7.0', typical: '7.65', unit: '%' },
-      { group: 'Chemical modules', param: 'Tetracalcium aluminoferrite (C₄AF)', spec: '10.00–14.00', typical: '11.75', unit: '%' },
+      { group: 'Chemical modules', param: 'Tetra\u00ADcalcium alumino\u00ADferrite (C₄AF)', spec: '10.00–14.00', typical: '11.75', unit: '%' },
       { group: 'Size distribution', param: 'Over 25 mm', typical: '13.60', unit: '%' },
       { group: 'Size distribution', param: 'Passing 5 mm screen', typical: '23.70', unit: '%' },
       { group: 'Size distribution', param: 'Litre weight (12.5 to 5 mm)', typical: '1300', unit: 'g/l' },
@@ -61,22 +62,24 @@ export const commodities = [
   {
     slug: 'limestone',
     name: 'Limestone',
-    image: '/media/limestone-macro.jpg',
+    image: '/media/limestone-macro.webp',
     imageAlt: 'Layered ivory limestone strata in close detail',
-    panelImage: '/media/limestone-panel.jpg',
+    panelImage: '/media/limestone-panel.webp',
     panelImageAlt: 'Terraced limestone quarry face in the Hajar mountains at first light',
     intro:
       'The Hajar mountains of Fujairah and Ras Al Khaimah hold some of the region’s richest limestone reserves. Aevum trades the stone at its source.',
     body:
       'Cement-grade and high-calcium limestone from established Hajar-range quarries, crushed and screened to the fraction you specify, from fine cuts to graded lump. Chemistry is defined per contract and verified by independent analysis where required.',
     specsNote:
-      'Full grade sheets and certificates of analysis are available on request. Granulometry is cut to customer-specified fractions. Typical parameters specified per contract:',
+      'Granulometry is cut to customer-specified fractions. Certificates of analysis are available on request.',
+    // TODO(client): the guaranteed and typical figures for each row, and the
+    // standard the stone suits (`specStandard`, as on clinker)
     specs: [
-      { param: 'CaCO₃ content' },
-      { param: 'SiO₂ (silica)' },
-      { param: 'MgO' },
-      { param: 'Moisture' },
-      { param: 'Granulometry' },
+      { group: 'Chemical parameters', param: 'Calcium carbonate (CaCO₃)', unit: '%' },
+      { group: 'Chemical parameters', param: 'Silicon dioxide (SiO₂)', unit: '%' },
+      { group: 'Chemical parameters', param: 'Magnesium oxide (MgO)', unit: '%' },
+      { group: 'Physical parameters', param: 'Moisture', unit: '%' },
+      { group: 'Physical parameters', param: 'Granulometry', unit: 'mm' },
     ],
     applications: [
       'Cement raw meal',

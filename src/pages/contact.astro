@@ -7,7 +7,7 @@ import { commodities } from '../data/commodities.js';
 
 <Base
   title="Contact | Aevum"
-  description="Enquire about cement clinker and limestone supply in the UAE. Send the commodity, grade, tonnage and delivery point, and the trading desk replies with a firm, executable offer."
+  description="Enquire about cement clinker and limestone supply in the UAE. Send the commodity, grade, tonnage and delivery point, and our trading team will come back to you with an offer."
 >
   <section class="contact page-hero" data-cam="floor">
     <div class="container contact__grid">
@@ -18,8 +18,7 @@ import { commodities } from '../data/commodities.js';
         </h1>
         <p class="lede" data-reveal style="--reveal-delay: 0.14s">
           Tell us the commodity, grade, tonnage, delivery point and timing.
-          Enquiries go straight to the trading desk, and every one gets a
-          reply.
+          Enquiries go straight to our trading team.
         </p>
 
         <dl class="contact__details" data-reveal style="--reveal-delay: 0.2s">
@@ -163,7 +162,7 @@ import { commodities } from '../data/commodities.js';
         if (!res.ok) throw new Error('send failed');
         form.reset();
         label.textContent = 'Sent';
-        status.textContent = 'Thank you. Your enquiry is with the desk and we will come back to you shortly.';
+        status.textContent = 'Thank you. Your enquiry is with our team and we will come back to you shortly.';
       } catch {
         submitBtn.disabled = false;
         label.textContent = 'Send enquiry';

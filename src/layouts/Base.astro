@@ -3,14 +3,21 @@ import { ClientRouter } from 'astro:transitions';
 // Regular and Medium only. The Light (300) faces are gone: HIG typography,
 // "avoid light font weights, which can be difficult to see, especially when
 // text is small." Two fewer files as well (36 KB).
-import '@fontsource/albert-sans/400.css';
-import '@fontsource/albert-sans/500.css';
-import '@fontsource/spectral/400.css';
-import '@fontsource/spectral/400-italic.css';
+// The faces are declared in a head style of their own that page changes keep
+// (data-astro-transition-persist below). Bundled into each page's stylesheet
+// they were removed and re-added on every page change, and Safari drew a
+// frame in the fallback face while they re-resolved: the header, the one text
+// on screen that holds still, flashed on every click.
+import albert400 from '@fontsource/albert-sans/400.css?inline';
+import albert500 from '@fontsource/albert-sans/500.css?inline';
+import spectral400 from '@fontsource/spectral/400.css?inline';
+import spectral400Italic from '@fontsource/spectral/400-italic.css?inline';
 import '../styles/global.css';
 import displayWoff2 from '@fontsource/albert-sans/files/albert-sans-latin-400-normal.woff2?url';
 import spectralWoff2 from '@fontsource/spectral/files/spectral-latin-400-normal.woff2?url';
 import Nav from '../components/Nav.astro';
+import Logo from '../components/Logo.astro';
+import markSvg from '../assets/logo/aevum-mark-on-dark.svg?raw';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site.js';
 
@@ -25,8 +32,18 @@ const CamDev = import.meta.env.DEV
 const {
   title = `${site.name} | Cement Clinker & Limestone Trading, UAE`,
   description = site.description,
+  noindex = false,
 } = Astro.props;
-const canonical = new URL(Astro.url.pathname, site.domain).href;
+// the clean URL the host serves: the build writes about.html, the address is /about
+// (Astro 7 gives the home page as /index.html, which is /)
+const canonical = new URL(
+  Astro.url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, ''),
+  site.domain,
+).href;
+const fontFaces = [albert400, albert500, spectral400, spectral400Italic].join('\n');
+// The preloader draws the mark itself, so the arch can rise over the horizon
+// as the world loads: the brand file's two shapes, arch then horizon.
+const [archPath, horizonPath] = [...markSvg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
 ---
 
 <!doctype html>
@@ -36,16 +53,23 @@ const canonical = new URL(Astro.url.pathname, site.domain).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={displayWoff2} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={spectralWoff2} as="font" type="font/woff2" crossorigin />
+    <style is:inline data-astro-transition-persist="fonts" set:html={fontFaces}></style>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/media/og.jpg', site.domain).href} />
+    <meta property="og:image" content={new URL('/media/og.png', site.domain).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Aevum Global logo" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0d221a" />
     <!-- Client-side page swaps WITHOUT the browser's View Transitions. The
@@ -91,17 +115,27 @@ const canonical = new URL(Astro.url.pathname, site.domain).href;
   <body>
     <!-- Design contract (thesis, world, story, first viewport): DESIGN.md -->
     <a class="visually-hidden" href="#main">Skip to content</a>
-    <!-- First load only. The seam fills the mark bench by bench as the quarry
-         model streams in; the page and the world are revealed together. -->
+    <!-- First load only. The logo, stacked: the arch rises over its horizon
+         bench by bench as the quarry model streams in, and the page and the
+         world are revealed together. -->
     <div class="loader" id="loader" role="status">
-      <svg class="loader__mark" viewBox="0 0 32 32" aria-hidden="true">
-        <path class="loader__seam" d="M16 3 29 29H3L16 3Z" />
-        <path class="loader__cut" d="M16 3 29 29H3L16 3Z" />
-        <path class="loader__cut" d="M9.5 21.5h13" />
+      <svg class="loader__mark" viewBox="188.50 151.35 532.00 265.40" aria-hidden="true">
+        <defs>
+          <linearGradient id="loader-horizon" gradientUnits="userSpaceOnUse" x1="192.50" y1="0" x2="716.50" y2="0">
+            <stop offset="0" stop-color="#C6A96C" stop-opacity="0" />
+            <stop offset=".2" stop-color="#C6A96C" />
+            <stop offset=".8" stop-color="#C6A96C" />
+            <stop offset="1" stop-color="#C6A96C" stop-opacity="0" />
+          </linearGradient>
+          <!-- the sky: everything above the horizon line (y 406) -->
+          <clipPath id="loader-sky"><rect x="188.5" y="140" width="532" height="266" /></clipPath>
+        </defs>
+        <g clip-path="url(#loader-sky)"><path class="loader__arch" fill="#F3EFE4" d={archPath} /></g>
+        <path fill="url(#loader-horizon)" d={horizonPath} />
       </svg>
-      <p class="loader__word" aria-hidden="true">Aevum</p>
+      <Logo variant="wordmark" class="loader__word" />
       <div class="loader__bar" aria-hidden="true"><span></span></div>
-      <!-- the live region announces this, not the wordmark above it -->
+      <!-- the live region announces this, not the logo above it -->
       <span class="visually-hidden">Loading</span>
     </div>
     <div class="world" aria-hidden="true" transition:persist="world">

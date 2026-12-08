@@ -1,9 +1,7 @@
-# Aevum — aevumfze.com
+# Aevum (aevumfze.com)
 
 Corporate site for Aevum FZE (cement clinker & limestone trading, UAE).
-Astro + GSAP + Lenis, fully static output. Design system documented in
-`DESIGN.md`; product truth in `PRODUCT.md`; asset generation prompts in
-`ASSET-PROMPTS.md`.
+Astro + GSAP + Lenis, fully static output.
 
 ## Run
 
@@ -11,21 +9,13 @@ Astro + GSAP + Lenis, fully static output. Design system documented in
 npm install
 npm run dev        # http://localhost:4321
 npm run build      # static site → dist/
-npm run preview    # serve dist/ — judge performance and the preloader here, not on dev
+npm run preview    # serve dist/; judge performance and the preloader here, not on dev
 ```
 
 `npm run dev` serves unbundled modules, which makes the first load slow and the
 preloader linger far longer than it will in production. Any judgement about
 speed or about how long the loading mark stays up has to be made against
 `npm run preview`.
-
-## Design system
-
-`DESIGN.md` is the design contract. Its "HIG pass" section records the review
-of the site against Apple's Human Interface Guidelines foundations on the
-`apple-design` branch: every colour pair's measured contrast, the weight and
-tracking decisions, what gold is allowed to mean, and the accessibility states
-the one glass surface answers to.
 
 ## Checking motion without a screen
 
@@ -118,7 +108,7 @@ bundled both, which is why the import itself is conditional.
 `astro.config.mjs`, the `dev:camera` script, and
 `manual`/`nearStop`/`small`/`setStop`/`lookAt` on the World API.
 
-## Before launch## Before launch — the swap list
+## Before launch: the swap list
 
 Everything pending is a data edit, not code surgery:
 
@@ -128,33 +118,32 @@ Everything pending is a data edit, not code surgery:
 | Phone number | `src/data/site.js` → `contact.phone` + `phoneHref` | hidden until filled |
 | FZE address | `src/data/site.js` → `contact.address` | generic until received |
 | Form endpoint | `src/data/site.js` → `FORM_KEY` (free key from web3forms.com, submissions → email) | button drafts an email until set |
-| Partner names | `src/data/site.js` → `partners` (activates "Working alongside" strip) | wait for Jai's clearance — note: "ABGT" could not be verified as an entity; confirm exact name before publishing |
-| Commodity specs | `src/data/commodities.js` → `specs[].value` | rows appear as values arrive |
+| Partner names | `src/data/site.js` → `partners` (activates "Working alongside" strip) | wait for Jai's clearance. Note: "ABGT" could not be verified as an entity; confirm exact name before publishing |
+| Commodity specs | `src/data/commodities.js` → `specs[].spec` / `typical` (and `specStandard`) | limestone rows show a dash until its figures arrive; the page and its PDF both update |
 | Privacy / Terms | `src/pages/privacy.astro`, `terms.astro` | holding copy until Dhanesh's text |
-| Logo | replace wordmark + sigil in `Nav.astro`, `Footer.astro`, `public/favicon.svg` | interim sigil in place |
 | Remove the camera overlay | see "Tuning camera stops" | dev only, already excluded from the build |
-| Scroll videos | drop Seedance renders in `public/media/video/`, add `video=... scrub` to the `Media` slots (see ASSET-PROMPTS.md §2) | optional upgrade |
+| Scroll videos | drop renders in `public/media/video/`, add `video=... scrub` to the `Media` slots | optional upgrade |
 
 ## 3D model pipeline
 
 The world behind every page is a procedural quarry (`src/scripts/world.js`).
 To replace it with a sculpted model:
 
-**1. Download GLB — the 1k texture variant.** GLB is the only web format
+**1. Download GLB, the 1k texture variant.** GLB is the only web format
 here: one binary file with geometry, materials and textures inside. Skip
 `.obj` (no packed materials), `.usdz` (Apple AR only) and `.gltf` (loose
-sidecar files). Take **1k textures, not 4k/8k** — the model is seen through
+sidecar files). Take **1k textures, not 4k/8k**: the model is seen through
 fog at distance, and an 8k texture costs ~256 MB of VRAM decoded while 1k
 costs ~4 MB.
 
-**2. Compress it — never ship the raw download.**
+**2. Compress it; never ship the raw download.**
 
 ```bash
 npx gltf-transform optimize ~/Downloads/model.glb public/media/quarry.glb --compress draco --texture-compress webp --texture-size 1024
 ```
 
 Measured on a representative 8.6 MB export: **8.64 MB → 399 KB (21×)**.
-A textured 13 MB download should land near 2–4 MB. Draco and KTX2/Basis decoders are bundled automatically as lazy chunks —
+A textured 13 MB download should land near 2–4 MB. Draco and KTX2/Basis decoders are bundled automatically as lazy chunks:
 nothing to host by hand.
 
 **3. Switch it on.** In `src/scripts/world.js`:
@@ -167,37 +156,38 @@ const MODEL_URL = '/media/quarry.glb';
 compressed to **859 KB**, 290k triangles. Three things had to be true for it
 to actually read on screen:
 
-1. **It is a quarried hill, not a landscape** — it nests inside the procedural
+1. **It is a quarried hill, not a landscape**: it nests inside the procedural
    mountains, which supply the horizon, and the procedural pit carve is
    switched off when the model loads (`buildTerrain(N, !shouldLoadModel())`)
    so two quarries don't compete for the same ground.
-2. **It sits *on* the ground, not under it** — auto-fit rests its base just
+2. **It sits *on* the ground, not under it**: auto-fit rests its base just
    below the apron (`y = -3 - box.min.y`). Sinking it into the old pit made
    our own terrain bury it.
-3. **Its texture is baked midday sun and unlit** — import re-materialises it
+3. **Its texture is baked midday sun and unlit**: import re-materialises it
    to Lambert so the dawn sun and kiln ember play across it, and
    `MODEL_TINT` seats it in the palette instead of glaring white.
 
 The seven camera stops orbit the hill rather than diving into a pit, and fog
 densities were lowered because `FogExp2` opacity grows with the **square** of
-density × distance — the far stops were washing the model out completely.
+density × distance: the far stops were washing the model out completely.
 
 That is the whole integration. What happens automatically:
 
 - **The page waits for it, once.** On first load the branded preloader
-  (`.loader` in `Base.astro`) holds the page while the model streams; the gold
-  seam fills the mark in fifths from `GLTFLoader`'s progress events, and the
+  (`.loader` in `Base.astro`: the stacked logo) holds the page while the model
+  streams; the arch rises over its horizon in fifths from `GLTFLoader`'s
+  progress events, and the
   copy reveals in the same moment the world appears. It lifts on success, on
-  failure, when the device skips the model, and on an 8-second timeout — and
+  failure, when the device skips the model, and on an 8-second timeout, and
   an inline failsafe in `<head>` removes it after 10s even if the bundle never
   boots. Client-side navigations strip it from the incoming document, so it is
   a first-visit device only.
-- **Auto-fitted to the camera** — scaled so its footprint matches the pit,
+- **Auto-fitted to the camera**: scaled so its footprint matches the pit,
   centred, and dropped so its lowest point sits at the pit floor, so all seven
   camera stops keep framing it. The console logs triangles, draw calls and the
   computed transform on every load: that is your budget read when you swap a
   heavier model in.
-- **Compiled before it is shown** — `renderer.compileAsync` warms the shaders
+- **Compiled before it is shown**: `renderer.compileAsync` warms the shaders
   while the model is still invisible, so a large model can never land as a
   dropped frame.
 - **On every device.** The sculpt ships to phones too: holding it back made
@@ -207,7 +197,7 @@ That is the whole integration. What happens automatically:
   of 180 frames over 32 ms. Save-Data is still honoured, because that is the
   visitor asking. A stop can carry an `sm` variant for its phone framing, which
   is resolved once into a parallel table rather than merged per frame.
-- **Perf-guarded** — PBR materials convert to Lambert on import (same look
+- **Perf-guarded**: PBR materials convert to Lambert on import (same look
   under this lighting, far cheaper per pixel), and the renderer adapts its own
   resolution (see below).
 
@@ -333,11 +323,14 @@ commodity preselect, and the position restored on Back.
 - **Styles are inlined** (`build.inlineStylesheets: 'always'`). As linked files,
   Safari applied a swapped-in page's stylesheet a frame late: the home hero
   sat at the top of the screen, then jumped 252px into place.
-- **The header is not persisted.** Each page renders its own, so the active
-  link is right from the server, and motion.js rebinds the menu button per
-  page; the scroll handler looks the header up each time. Bound once, it kept
-  driving the first page's header after it was swapped out, and the menu
-  button did nothing on every later page.
+- **The header and drawer are persisted** (`transition:persist`). Rebuilt
+  per page, whatever the bar was doing on a click (an open menu, a hover
+  underline, its solid ground) cut off in one frame. Being the same elements
+  all visit, they are bound once; motion.js marks the current link at each
+  swap (`markCurrent`), by the rule Nav.astro uses for the first page.
+- **The font faces are in their own persisted head style**, not the page
+  stylesheet, so a page change never removes and re-adds them (re-added
+  faces re-resolve, and Safari can draw a frame in the fallback face).
 
 
 Reveals are declared in CSS and driven by Motion. CSS holds only the *hidden*
@@ -413,7 +406,7 @@ and a lift on every exit, all at once, is what made the page read as crowded.
 - **Cards** (`data-reveal="shade"` on `.copy-shield`) come up behind their
   copy ahead of the words: flat translucent panels with a gold hairline,
   bleeding around the copy on desktop and sitting on the page margins with
-  inner padding on a phone (see DESIGN.md, Cards behind copy on the world).
+  inner padding on a phone.
 - **Photos recede** on the way out (`--recede`, scrubbed: 5% smaller, 40%
   dimmer), through the individual `scale` and `filter` properties.
 
@@ -436,7 +429,7 @@ height. Inside a chapter the marks are positioned at fractions of the pin
 | `#clinker` | centred | | the chapter (photographs, like limestone); the camera starts climbing as it leaves |
 | `vesselIn` | top at 0.7 | 0.04 | halfway up; the keel flashes and draws as the chapter slides in |
 | `vesselPin` | pin 0 | 0.24 | clear sky; the screen holds; the hull forms and the copy rises in |
-| `vesselEnd` | pin 1 (160svh) | 0.97 | it has played straight through: complete at 0.66, broken up by the end |
+| `vesselEnd` | pin 1 (160svh) | 0.97 | it has played straight through: complete at 0.61, broken up by the end |
 | `.chain.is-light` | centred | | the services ledger on the page's one ivory plate; the camera comes back down behind it |
 
 There is no hold in the clip: a pause in the middle read as the clip stalling
@@ -541,6 +534,11 @@ Interpolating up and scaling down together is close to free: 238 frames at
 640px came out smaller than 81 frames at 864px, because these are line art and
 light on black.
 
+The vessel clip is rendered, not filmed: `3d/aevum-vessel/build.py` builds the
+ship and its animation in Blender, natively at 60fps, and `encode.sh` writes
+this file to the spec above (no interpolation needed), plus a 1280px copy and a
+transparent ProRes master.
+
 The clips are not fetched until `World.whenReady` resolves: on a slow
 connection they otherwise compete with the model for bandwidth and hold the
 preloader up. A Save-Data visitor downloads neither, and the elements carry no
@@ -562,9 +560,9 @@ Three systems keep the frame rate flat as the model grows, all in
 - **Adaptive resolution** (`DPR_TIERS`, `adapt`). Fragment cost scales with the
   *square* of pixel ratio, so this is the one lever that reliably rescues a
   slow GPU. Every ~90 rendered frames the scene compares its average frame time
-  against its own fastest frame — the display's real period, so a 120 Hz panel
+  against its own fastest frame, the display's real period, so a 120 Hz panel
   and a 60 Hz one are each judged on whether they are keeping up with
-  themselves — and steps between 0.65× and 1.25× device pixels. It recovers
+  themselves, and steps between 0.65× and 1.25× device pixels. It recovers
   upward as well as downward; nothing is hardcoded about the hardware.
 - **Idle throttle.** Once the camera has settled on its stop, only the slow
   ambient drift is left, which is indistinguishable at half rate. Rendering
@@ -572,7 +570,7 @@ Three systems keep the frame rate flat as the model grows, all in
   up. A parked tab costs half of what it used to.
 - **Terrain density follows the model.** `buildTerrain` uses a 200-segment grid
   when it must carry the scene alone and 132 when the model supplies the
-  detail — roughly 90k fewer triangles on the desktop path.
+  detail: roughly 90k fewer triangles on the desktop path.
 
 **4. Tune the framing** from the browser console, then pin what works:
 
@@ -593,7 +591,7 @@ continuous scrolling:
 | | payload | triangles | median frame | p95 | worst | frames > 32 ms |
 |---|---|---|---|---|---|---|
 | Desktop (model loads) | 4.05 MB | 370k | 16.6 ms | 18.1 ms | 19.1 ms | 0 of 180 |
-| Mobile (model skipped) | 2.45 MB | 80k | — | — | — | — |
+| Mobile (model skipped) | 2.45 MB | 80k | n/a | n/a | n/a | n/a |
 
 A locked 60 fps with no dropped frames, and the renderer held its top quality
 tier throughout rather than adapting downward. Measure it yourself the same
@@ -611,7 +609,9 @@ step 2 with `--texture-size 512` or add `--simplify 0.5`.
 ## Adding a commodity later
 
 Add one object to `src/data/commodities.js` and two images to
-`public/media/` — the Commodities page and Home panels render from data.
+`public/media/`: the Commodities overview card, its own page at
+`/commodities/<slug>` and its PDF at `/downloads/<slug>.pdf` all render from
+the data. (Home's two chapters are written out by hand.)
 
 ## Deploy
 
@@ -622,5 +622,5 @@ build command `npm run build`, output directory `dist/`, then point
 > The build uses `format: 'file'`, so pages are emitted as `commodities.html`
 > rather than `commodities/index.html`. All three hosts above resolve
 > `/commodities` to it automatically. A bare static file server (e.g.
-> `python3 -m http.server`) will 404 on those URLs — that is the server, not
+> `python3 -m http.server`) will 404 on those URLs; that is the server, not
 > the build. Use `npm run preview` to check a build locally.

@@ -103,8 +103,8 @@ const STOPS = {
      are a hold and anything else is playback at a steady rate.
 
      Measured off the clips, frame by frame:
-       vessel   keel line 0.08 to 0.18, hull 0.19 to 0.36, complete 0.66,
-                hatches lift 0.71, gone 1.00                                   */
+       vessel   keel line 0.02 to 0.18, hull 0.18 to 0.27, complete 0.61,
+                hatches lift 0.71, gone 0.95                                   */
 
   // The vessel has a pinned chapter (an .interlude in index.astro): the
   // screen holds while the clip plays from its own start to its own end, and

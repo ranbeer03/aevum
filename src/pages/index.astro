@@ -3,32 +3,11 @@ import Arrow from '../components/Arrow.astro';
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import ContactCTA from '../components/ContactCTA.astro';
+import Services from '../components/Services.astro';
 import { partners } from '../data/site.js';
 
 // The page is a descent: surface (hero), limestone strata, kiln depth
-// (clinker), the cargo chain, the Emirates, then bedrock (contact).
-
-const services = [
-  {
-    name: 'Trading',
-    copy: 'Spot cargoes and term offtake, priced firm and executed to contract.',
-  },
-  {
-    name: 'Supply Chain Management',
-    copy: 'Offtake, inspection, stockpiling and documentation under one contract, with one counterparty answerable for all of it.',
-  },
-  {
-    name: 'Inland Logistics',
-    copy: 'Tipper fleets from quarry gate and plant gate to grinding mill, stockyard or berth, anywhere in the Emirates.',
-  },
-  {
-    name: 'Vessel Chartering',
-    copy: 'Voyage and time charters through UAE ports, with laycan, laytime and freight agreed before the vessel is fixed.',
-  },
-];
-
-const incoterms = ['EXW', 'FOB', 'CFR', 'CIF', 'DAP', 'DDP'];
-const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
+// (clinker), the cargo chain and its services, then bedrock (contact).
 
 // The hero rides on the live Three.js world (src/scripts/world.js).
 // Scroll-linked videos drop into any framed Media slot (see ASSET-PROMPTS.md).
@@ -52,15 +31,10 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
       <div class="hero__actions" data-reveal style="--reveal-delay: 0.2s">
         <a href="/contact" class="btn btn--solid">Enquire</a>
         <span class="hero__secondary">
-          <a href="/commodities#clinker" class="btn">Cement Clinker</a>
-          <a href="/commodities#limestone" class="btn">Limestone</a>
+          <a href="/commodities/clinker" class="btn">Cement Clinker</a>
+          <a href="/commodities/limestone" class="btn">Limestone</a>
         </span>
       </div>
-    </div>
-
-    <div class="hero__cue" aria-hidden="true">
-      <span class="hero__cue-line"></span>
-      <span class="hero__cue-text">Descend</span>
     </div>
   </section>
 
@@ -74,15 +48,15 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
           Fujairah and Ras Al Khaimah, crushed and screened to the fraction
           you specify and sold against a defined chemistry.
         </p>
-        <a href="/commodities#limestone" class="link-line" data-reveal style="--reveal-delay: 0.16s">
+        <a href="/commodities/limestone" class="link-line" data-reveal style="--reveal-delay: 0.16s">
           Grades &amp; specifications
           <Arrow />
         </a>
       </div>
       <div class="chapter__media" data-rake>
-        <a href="/commodities#limestone" class="chapter__primary-link" aria-label="Limestone grades and specifications">
+        <a href="/commodities/limestone" class="chapter__primary-link" aria-label="Limestone grades and specifications">
           <Media
-            src="/media/limestone-panel.jpg"
+            src="/media/limestone-panel.webp"
             alt="Terraced limestone quarry face in the Hajar mountains at first light"
             class="chapter__primary"
             parallax="0.12"
@@ -91,7 +65,7 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
           />
         </a>
         <Media
-          src="/media/limestone-macro.jpg"
+          src="/media/limestone-macro.webp"
           alt="Layered ivory limestone strata in close detail"
           class="chapter__secondary"
           pos="50% 85%"
@@ -116,15 +90,15 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
           low-alkali and sulphate-resistant grades against your specification.
           Every cargo is independently inspected at handover.
         </p>
-        <a href="/commodities#clinker" class="link-line" data-reveal style="--reveal-delay: 0.16s">
+        <a href="/commodities/clinker" class="link-line" data-reveal style="--reveal-delay: 0.16s">
           Grades &amp; specifications
           <Arrow />
         </a>
       </div>
       <div class="chapter__media" data-rake>
-        <a href="/commodities#clinker" class="chapter__primary-link" aria-label="Cement clinker grades and specifications">
+        <a href="/commodities/clinker" class="chapter__primary-link" aria-label="Cement clinker grades and specifications">
           <Media
-            src="/media/clinker-panel.jpg"
+            src="/media/clinker-panel.webp"
             alt="Stockpile of cement clinker under dusk floodlight"
             class="chapter__primary"
             parallax="0.12"
@@ -133,7 +107,7 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
           />
         </a>
         <Media
-          src="/media/clinker-macro.jpg"
+          src="/media/clinker-macro.webp"
           alt="Cement clinker nodules lit by warm side light"
           class="chapter__secondary"
           pos="50% 20%"
@@ -163,78 +137,20 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
              where the ship sits -->
         <div class="chain__ship" data-clip-stage="vessel" aria-hidden="true"></div>
         <p class="lede chain__lede">
-          Sourcing, inspection, trucking, stockpiling and shipping run through
-          one desk, under one contract. You deal with a single counterparty
-          from the quarry gate to the grinding mill, and a delay at the
-          crusher, the weighbridge or the berth is ours to resolve.
+          Sourcing, inspection, trucking, stockpiling and shipping,
+          coordinated under one contract. You work with a single counterparty
+          from the quarry gate to the grinding mill, with each stage planned
+          around your delivery schedule.
         </p>
       </div>
     </div>
   </section>
 
   <!-- ============================== the services: the page's one ivory plate
-       After two dark chapters in the sky the page opens out into a ledger:
-       what Aevum actually does, set like a document. The camera comes back
-       down to the quarry behind it, so the long move is never seen. -->
-  <!-- solid from its first pixel (no plate reveal): it follows a dark pinned
-       chapter, and the band sliding up whole is the turn of the page -->
-  <section class="section chain is-light" data-depth="What We Handle" data-cam="spiral">
-    <div class="container">
-      <h2 class="chain__heading" data-reveal>What we handle</h2>
-      <div class="chain__rows">
-        <span class="chain__line" data-draw aria-hidden="true"></span>
-        <ul class="chain__list">
-          {services.map((s) => (
-            <li class="chain__row ledger-row" data-station data-reveal="row">
-              <h3 class="chain__name">{s.name}</h3>
-              <p class="chain__copy">{s.copy}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <p class="chain__terms" data-reveal>
-        {incoterms.map((t, i) => (
-          <>
-            <span class="chain__term">{t}</span>
-            {i < incoterms.length - 1 && <span class="chain__dot" aria-hidden="true">·</span>}
-          </>
-        ))}
-        <span class="chain__terms-note">Sold on the full Incoterms range.</span>
-      </p>
-    </div>
-  </section>
-
-  <!-- ============================== the emirates -->
-  <section class="section emirates" data-depth="The Emirates" data-cam="basin">
-    <div class="container emirates__grid">
-      <div class="emirates__content copy-shield" data-reveal="shade">
-        <h2 data-reveal>Grounded in the Emirates</h2>
-        <p class="lede" data-reveal style="--reveal-delay: 0.08s">
-          The Hajar range holds some of the richest limestone reserves in the
-          region, and the UAE’s cement plants, haul roads and berths grew up
-          around it. Aevum works inside that network, close to the stone.
-        </p>
-        <div class="emirates__ports-wrap" data-reveal>
-          <p class="emirates__ports-label">Working through</p>
-          <ul class="emirates__ports" aria-label="Ports we work through">
-            {ports.map((p, i) => (
-              <li class="emirates__port display" data-reveal style={`--reveal-delay: ${0.08 + i * 0.05}s`}>{p}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-      <div class="emirates__media-col">
-        <Media
-          src="/media/quarry-hajar.jpg"
-          alt="Working limestone quarry in the Hajar mountains at golden hour"
-          class="emirates__media"
-          parallax="0.14"
-          ratio="4 / 5"
-          data-reveal="strata"
-        />
-      </div>
-    </div>
-  </section>
+       After two dark chapters in the sky the page opens out into a ledger.
+       The camera comes back down to the quarry behind it, so the long move
+       is never seen. -->
+  <Services />
 
   {partners.length > 0 && (
     <section class="section partners">
@@ -315,38 +231,6 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
     flex-wrap: wrap;
   }
   .hero__secondary { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-  .hero__cue {
-    position: absolute;
-    right: var(--gutter);
-    bottom: clamp(1.5rem, 5vh, 3rem);
-    z-index: 4;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.8rem;
-    color: var(--text-faint);
-  }
-  .hero__cue-line {
-    width: 1px;
-    height: 3rem;
-    background: linear-gradient(var(--gold), transparent);
-    animation: cue 2.6s var(--ease-out) infinite;
-    transform-origin: top;
-  }
-  .hero__cue-text {
-    font-size: var(--size-micro);
-    letter-spacing: 0.26em;
-    text-transform: uppercase;
-    writing-mode: vertical-rl;
-  }
-  @keyframes cue {
-    0% { transform: scaleY(0); }
-    45% { transform: scaleY(1); }
-    100% { transform: scaleY(1); opacity: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .hero__cue-line { animation: none; }
-  }
 
   /* -------- commodity chapters: multi-image collage parallax */
   .chapter__grid {
@@ -401,107 +285,6 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
   /* as wide as the ship above it, so the copy closes the column rather than
      sitting under it as a narrow scrap */
   .chain__lede { max-width: min(100%, 46rem, calc(46svh * 640 / 368)); }
-  /* -------- the services ledger, on the ivory plate */
-  .chain__heading { font-size: var(--size-h1); margin-bottom: var(--space-block); }
-  .chain__rows { position: relative; }
-  /* the route line rides down the station dots */
-  .chain__line {
-    position: absolute;
-    left: 5px;
-    top: 0;
-    width: 2px;
-    height: 100%;
-    background: var(--accent);
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-  .chain__list { list-style: none; }
-  .chain__row {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(0.75rem, 2vw, 2rem);
-    padding: clamp(1.4rem, 2.6vw, 2.1rem) 0 clamp(1.4rem, 2.6vw, 2.1rem) clamp(1.8rem, 4vw, 3.2rem);
-    border-top: 1px solid var(--line);
-  }
-  .chain__row:last-child { border-bottom: 1px solid var(--line); }
-  /* station node: fills when the drawn line reaches it */
-  .chain__row::before {
-    content: "";
-    position: absolute;
-    left: 1px;
-    top: calc(clamp(1.4rem, 2.6vw, 2.1rem) + 0.55em);
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    border: 1px solid var(--accent);
-    background: var(--ivory);
-    transition: background-color 0.9s var(--ease-soft);
-  }
-  .chain__row.passed::before { background: var(--accent); }
-  @media (hover: hover) {
-    :global(html:not(.is-scrolling)) .chain__row:hover::before { background: var(--accent); transition-duration: 0.9s; transition-delay: 80ms; }
-  }
-  /* status by weight of ink, not by the interactive colour */
-  .chain__name { font-size: var(--size-h3); color: var(--text-dim); }
-  .chain__row.passed .chain__name { color: var(--text); }
-  .chain__copy { color: var(--text-dim); max-width: 46ch; }
-  .chain__terms {
-    margin-top: var(--space-block);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.85rem;
-    color: var(--text);
-  }
-  .chain__term {
-    font-family: var(--font-display);
-    font-size: clamp(1.15rem, 2.2vw, 1.7rem);
-    letter-spacing: 0.12em;
-  }
-  .chain__dot { color: var(--text-faint); }
-  .chain__terms-note { color: var(--text-dim); font-size: var(--size-small); }
-
-  /* -------- emirates */
-  .emirates__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(2.5rem, 6vw, 6rem);
-    align-items: center;
-  }
-  .emirates :global(.emirates__media) { width: min(100%, 26rem); margin-left: auto; }
-  .emirates__content {
-    display: flex;
-    flex-direction: column;
-    gap: 1.6rem;
-    align-items: flex-start;
-  }
-  .emirates__ports-wrap {
-    width: 100%;
-    margin-top: 0.6rem;
-    border-top: 1px solid var(--line);
-    padding-top: 1.6rem;
-  }
-  .emirates__ports-label {
-    font-family: var(--font-display);
-    font-size: var(--size-micro);
-    font-weight: 400;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    margin-bottom: 1.1rem;
-  }
-  .emirates__ports {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: clamp(1.5rem, 4vw, 3.2rem);
-    row-gap: 0.7rem;
-  }
-  .emirates__port {
-    font-size: clamp(1.4rem, 3vw, 2.3rem);
-    color: var(--text-dim);
-  }
 
   /* -------- partners */
   .partners h2 { margin-bottom: var(--space-block); }
@@ -515,13 +298,12 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
 
   /* -------- responsive */
   @media (max-width: 860px) {
-    .chapter__grid, .chain__row { grid-template-columns: 1fr; }
+    .chapter__grid { grid-template-columns: 1fr; }
     .chapter--flip .chapter__grid > .chapter__text { order: 1; }
     .chapter--flip .chapter__grid > .chapter__media { order: 2; }
 
     .chapter__primary-link { width: 100%; }
     .chapter :global(.chapter__secondary) { width: 52%; }
-    .chain__row { gap: 0.6rem; }
     .hero__content { padding-block: 6.5rem 8rem; }
     /* The primary owns the first line and the two secondaries share the next,
        so the row reads in order of importance (HIG layout: leading side first)
@@ -529,8 +311,6 @@ const ports = ['Fujairah', 'Dibba', 'Khor Fakkan', 'Mina Saqr', 'Jebel Ali'];
        pill: a pill with max-width can never force a break, because max-width
        clamps its flex base size and the next item packs beside it. */
     .hero__actions .hero__secondary { flex-basis: 100%; }
-    .emirates__grid { grid-template-columns: 1fr; }
-    .emirates :global(.emirates__media) { margin-left: 0; }
     /* fuller vertical scrim so the headline owns the small screen */
     .hero__scrim {
       background: linear-gradient(180deg, rgba(7, 21, 16, 0.45) 0%, rgba(7, 21, 16, 0.25) 55%, rgba(7, 21, 16, 0.55) 100%);

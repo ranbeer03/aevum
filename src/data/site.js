@@ -7,7 +7,7 @@ export const site = {
   name: 'Aevum',
   legalName: 'Aevum FZE',
   domain: 'https://aevumfze.com',
-  tagline: 'Cement clinker and limestone, traded and delivered across the UAE.',
+  tagline: 'Cement clinker and limestone from the UAE, traded and delivered worldwide.',
   description:
     'Aevum FZE trades cement clinker and limestone in the United Arab Emirates and manages the supply chain behind every cargo, from the quarry gate to the grinding mill.',
 };

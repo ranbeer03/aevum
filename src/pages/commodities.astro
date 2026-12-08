@@ -2,31 +2,8 @@
 import Arrow from '../components/Arrow.astro';
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
-import ContactCTA from '../components/ContactCTA.astro';
 import Survey from '../components/Survey.astro';
-
-// The certificate, laid out to be read. Rows are grouped as the certificate
-// groups them, and the groups are split into two columns of roughly equal
-// height, so the sheet is half as tall and every figure sits near its name.
-const hasFigures = (c) => c.specs.some((s) => s.spec || s.typical);
-const columnsOf = (specs) => {
-  const groups = [...Map.groupBy(specs, (s) => s.group || '')];
-  const cols = [[], []];
-  let left = 0;
-  for (const g of groups) {
-    const col = left < specs.length / 2 ? 0 : 1;
-    cols[col].push(g);
-    if (col === 0) left += g[1].length;
-  }
-  return cols.filter((c) => c.length);
-};
-// 'Silicon dioxide (SiO₂)' -> name and symbol, set apart so either scans
-const labelOf = (p) => /^(.*?)\s*\(([^)]+)\)$/.exec(p)?.slice(1) ?? [p, ''];
-// 'max 0.50' -> ['≤', '0.50']: one quiet mark instead of a word on every row
-const boundOf = (v) => {
-  const m = /^(max|min)\s+(.*)$/.exec(v || '');
-  return m ? [m[1] === 'max' ? '≤' : '≥', m[2]] : ['', v];
-};
+import { commodities } from '../data/commodities.js';
 
 // How an order runs, enquiry to delivery. Only what Aevum does on every
 // cargo: no figures, no named inspectors until they are confirmed.
@@ -48,163 +25,54 @@ const steps = [
     copy: 'Trucked or shipped to your plant, stockyard or berth, with the documents to match.',
   },
 ];
-import { commodities } from '../data/commodities.js';
 ---
 
 <Base
   title="Commodities: Cement Clinker & Limestone | Aevum"
-  description="Ordinary Portland clinker and Hajar-range limestone, supplied against defined chemistry with independent inspection. Grade sheets available on request."
+  description="Ordinary Portland clinker and Hajar-range limestone, supplied against defined chemistry with independent inspection. Quality parameters available to download."
 >
   <!-- ============================== hero -->
   <section class="page-hero" data-depth="Top" data-cam="rim">
     <div class="container copy-shield" data-reveal="shade">
       <h1 class="page-hero__title">
-        <span class="split-line" data-reveal><span class="split-inner">Two commodities.</span></span>
-        <span class="split-line" data-reveal style="--reveal-delay: 0.07s"><span class="split-inner">One supply chain.</span></span>
+        <span class="split-line" data-reveal><span class="split-inner">Clinker and limestone,</span></span>
+        <span class="split-line" data-reveal style="--reveal-delay: 0.07s"><span class="split-inner">to specification.</span></span>
       </h1>
       <p class="page-hero__sub lede" data-reveal style="--reveal-delay: 0.14s">
-        Everything we trade is sold against a written specification and
-        independently inspected at handover.
+        Ordinary Portland clinker from established UAE producers and
+        cement-grade limestone from the Hajar range, each sold against a
+        defined chemistry and independently inspected at handover. Each has
+        its own page, with its quality parameters ready to download.
       </p>
-      <nav class="page-hero__jump" aria-label="Commodities on this page" data-reveal style="--reveal-delay: 0.2s">
+      <nav class="page-hero__jump" aria-label="Commodities" data-reveal style="--reveal-delay: 0.2s">
         {commodities.map((c) => (
-          <a href={`#${c.slug}`} class="link-line">{c.name}
-            <Arrow dir="down" />
+          <a href={`/commodities/${c.slug}`} class="link-line">{c.name}
+            <Arrow />
           </a>
         ))}
       </nav>
     </div>
   </section>
 
-  {commodities.map((c, i) => (
-    <article
-      id={c.slug}
-      class={`section commodity ${i % 2 === 1 ? 'commodity--flip' : ''}`}
-      data-cam={i === 0 ? 'seam' : 'benchWall'}
-      data-depth={c.name}
-    >
-      <div class="container commodity__grid">
-        <!-- the sample: pinned while its certificate scrolls past -->
-        <div class="commodity__pin">
-          <div class="commodity__pin-inner">
-            <Media
-              src={c.panelImage}
-              alt={c.panelImageAlt}
-              class="commodity__media"
-              parallax="0.1"
-              ratio="4 / 5"
-              loading="eager"
-              data-reveal="strata"
-            />
-            <Media
-              src={c.image}
-              alt={c.imageAlt}
-              class="commodity__media-detail"
-              ratio="16 / 9"
-              data-reveal
-            />
-          </div>
-        </div>
-
-        <!-- the certificate -->
-        <div class="commodity__doc copy-shield" data-reveal="shade">
-          <h2 data-reveal>{c.name}</h2>
-          <p class="lede" data-reveal style="--reveal-delay: 0.08s">{c.intro}</p>
-          <p class="commodity__body" data-reveal>{c.body}</p>
-          <p class="commodity__body" data-reveal>{c.logistics}</p>
-
-          {!hasFigures(c) && (
-            <div class="commodity__facts-block" data-reveal>
-              <h3 class="commodity__facts-title">Quality parameters</h3>
-              <p class="commodity__facts-note">
-                {c.specsNote}{' '}
-                <span class="commodity__facts-params">{c.specs.map((s) => s.param).join(' · ')}.</span>
-              </p>
-            </div>
-          )}
-
-          <div class="commodity__facts-block" data-reveal>
-            <h3 class="commodity__facts-title">Applications</h3>
-            <ul class="apps-list">
-              {c.applications.map((a) => (
-                <li>{a}</li>
-              ))}
-            </ul>
-          </div>
-
-          {/* with a certificate band, the enquiry closes the band instead, so the
-              section visibly ends after its own specification */}
-          {!hasFigures(c) && (
-            <a href={`/contact?commodity=${c.slug}`} class="btn commodity__cta">
-              Enquire about {c.name.toLowerCase()}
-              <Arrow class="btn-arrow" />
-            </a>
-          )}
-        </div>
-      </div>
-
-      {hasFigures(c) && (
-        <!-- the certificate, full width under the commodity -->
-        <div class="container">
-          <section class="spec copy-shield" data-reveal="shade" aria-labelledby={`spec-${c.slug}`}>
-            <header class="spec__head">
-              <h3 class="spec__title" id={`spec-${c.slug}`} data-reveal>Quality parameters</h3>
-              <p class="spec__standard" data-reveal>{c.specStandard}</p>
-              <div class="spec__aside" data-reveal>
-                <p class="spec__legend">
-                  <span><span class="spec__bound">≤</span>maximum</span>
-                  <span><span class="spec__bound">≥</span>minimum</span>
-                </p>
-                <p class="spec__note">{c.specsNote}</p>
-              </div>
-            </header>
-            <div class="spec__cols">
-              {columnsOf(c.specs).map((groups) => (
-                <table class="spec__table" data-reveal>
-                  <thead>
-                    <tr>
-                      <th scope="col">Parameter</th>
-                      <th scope="col">Guaranteed</th>
-                      <th scope="col">Typical</th>
-                      <th scope="col"><span class="visually-hidden">Unit</span></th>
-                    </tr>
-                  </thead>
-                  {groups.map(([group, rows]) => (
-                    <tbody>
-                      {group && <tr class="spec__group"><th scope="rowgroup" colspan="4">{group}</th></tr>}
-                      {rows.map((r) => {
-                        const [name, symbol] = labelOf(r.param);
-                        const [mark, figure] = boundOf(r.spec);
-                        return (
-                          <tr class="spec__row">
-                            <th scope="row">
-                              <span class="spec__name">{name}</span>
-                              {symbol && <span class="spec__symbol">{symbol}</span>}
-                            </th>
-                            <td class="spec__guaranteed">
-                              {figure ? <>{mark && <span class="spec__bound">{mark}</span>}{figure}</> : <span class="spec__none">–</span>}
-                            </td>
-                            <td class="spec__typical">{r.typical || '–'}</td>
-                            <td class="spec__unit">{r.unit}</td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  ))}
-                </table>
-              ))}
-            </div>
-            <footer class="spec__foot">
-              <a href={`/contact?commodity=${c.slug}`} class="btn commodity__cta">
-                Enquire about {c.name.toLowerCase()}
-                <Arrow class="btn-arrow" />
-              </a>
-            </footer>
-          </section>
-        </div>
-      )}
-    </article>
-  ))}
+  <!-- ============================== the two commodities, one card each -->
+  <section class="section range" data-depth="Commodities" data-cam="seam">
+    <div class="container range__grid">
+      {commodities.map((c) => (
+        <a href={`/commodities/${c.slug}`} class="range__card copy-shield" data-reveal="shade" data-rake>
+          <Media
+            src={c.panelImage}
+            alt={c.panelImageAlt}
+            class="range__media"
+            ratio="4 / 3"
+            data-reveal="strata"
+          />
+          <h2 class="range__name" data-reveal>{c.name}</h2>
+          <p class="range__copy" data-reveal>{c.body}</p>
+          <span class="link-line" data-reveal>View quality parameters <Arrow /></span>
+        </a>
+      ))}
+    </div>
+  </section>
 
   <!-- ============================== how an order runs -->
   <section class="section order" data-depth="Ordering">
@@ -213,212 +81,32 @@ import { commodities } from '../data/commodities.js';
       <Survey items={steps} ordered compact />
     </div>
   </section>
-
-  <ContactCTA
-    heading="Need a grade sheet?"
-    copy="Grade sheets and certificates of analysis are available for every cargo we quote."
-  />
 </Base>
 
 <style>
   .page-hero__jump { margin-top: 2.4rem; display: flex; gap: 2.5rem; flex-wrap: wrap; }
   .order h2 { margin-bottom: var(--space-block); }
 
-  .commodity__grid {
+  /* Each card's ground paints 2rem past it (.copy-shield), so the gap clears
+     both cards' bleed before it shows. */
+  .range__grid {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: clamp(2.5rem, 6vw, 6rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(4rem + clamp(1.5rem, 3vw, 2.5rem));
     align-items: start;
   }
-  .commodity--flip .commodity__grid > .commodity__pin { order: 2; }
-
-  /* sticky sample column */
-  .commodity__pin { align-self: stretch; }
-  .commodity__pin-inner {
-    position: sticky;
-    top: 6rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-  .commodity :global(.commodity__media) { width: 100%; }
-  .commodity :global(.commodity__media-detail) { width: 62%; margin-left: auto; }
-  .commodity--flip :global(.commodity__media-detail) { margin-left: 0; margin-right: auto; }
-
-  .commodity__doc {
+  .range__card {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.5rem;
+    gap: 1.25rem;
+    color: inherit;
   }
-  .commodity__doc h2 { font-size: var(--size-h1); }
-  .commodity__body { color: var(--text-dim); font-size: var(--size-body-lg); max-width: 56ch; }
-
-  .commodity__facts-block {
-    width: 100%;
-    border-top: 1px solid var(--line);
-    padding-top: 1.5rem;
-    margin-top: 0.5rem;
-  }
-  .commodity__facts-title {
-    font-size: var(--size-micro);
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    margin-bottom: 1rem;
-  }
-  .commodity__facts-note {
-    font-size: var(--size-small);
-    color: var(--text-dim);
-    margin-bottom: 1.1rem;
-    max-width: 52ch;
-  }
-  .commodity__facts-params { color: var(--text); }
-  /* ---- the certificate band */
-  /* close under its commodity's copy, with the full section gap after it.
-     The card above and this one each paint 1.75rem past their content (see
-     .copy-shield), so the gap clears both of those before it shows. */
-  .spec {
-    margin-top: calc(3.5rem + clamp(1.75rem, 3vw, 2.5rem));
-    display: grid;
-    gap: clamp(1.75rem, 3vw, 2.5rem);
-  }
-  .spec__head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: clamp(2rem, 5vw, 5rem);
-    row-gap: 0.6rem;
-    align-items: end;
-    padding-bottom: clamp(1.5rem, 2.5vw, 2rem);
-    border-bottom: 1px solid var(--line);
-  }
-  .spec__title { font-size: var(--size-h2); grid-column: 1; max-width: 22ch; }
-  .spec__foot { padding-top: clamp(1.25rem, 2vw, 1.75rem); border-top: 1px solid var(--line); }
-  .spec__foot .commodity__cta { margin-top: 0; }
-  .spec__standard { grid-column: 1; color: var(--text); font-size: var(--size-body); max-width: 46ch; }
-  .spec__aside {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: end;
-    display: grid;
-    gap: 0.6rem;
-  }
-  .spec__legend {
-    display: flex;
-    gap: 1.6rem;
-    font-family: var(--font-display);
-    font-size: var(--size-micro);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-  }
-  .spec__note { color: var(--text-dim); font-size: var(--size-small); max-width: 52ch; }
-
-  .spec__cols {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: clamp(2.5rem, 5vw, 5rem);
-    align-items: start;
-  }
-  .spec__table {
-    width: 100%;
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-  /* figures sit in fixed lanes right next to their names */
-  .spec__table th, .spec__table td {
-    padding: 0.62rem 0;
-    text-align: left;
-    vertical-align: baseline;
-    font-weight: 400;
-  }
-  .spec__table thead th {
-    padding: 0 0 0.75rem;
-    font-family: var(--font-display);
-    font-size: var(--size-micro);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-  }
-  .spec__table thead th:nth-child(2),
-  .spec__table thead th:nth-child(3) { text-align: right; }
-  .spec__table thead th:nth-child(2) { width: 8.5rem; }
-  .spec__table thead th:nth-child(3) { width: 5.5rem; }
-  .spec__table thead th:nth-child(4) { width: 2.6rem; }
-  .spec__group th {
-    padding: 1.6rem 0 0.55rem;
-    font-family: var(--font-display);
-    font-size: var(--size-micro);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--accent);
-  }
-  .spec__table tbody:first-of-type .spec__group th { padding-top: 0.25rem; }
-  .spec__row > * { border-top: 1px solid var(--line); }
-  .spec__row th { padding-right: 1rem; }
-  .spec__name { color: var(--text); }
-  .spec__symbol {
-    margin-left: 0.55em;
-    color: var(--text-dim);
-    font-size: 0.86em;
-    white-space: nowrap;
-  }
-  .spec__table .spec__guaranteed,
-  .spec__table .spec__typical { text-align: right; white-space: nowrap; }
-  /* the guarantee binds, so it carries full ink; typical is the evidence */
-  .spec__guaranteed { color: var(--text); }
-  .spec__typical { color: var(--text-dim); }
-  .spec__bound { margin-right: 0.35em; color: var(--accent); }
-  .spec__none { color: var(--text-dim); }
-  .spec__table .spec__unit { padding-left: 0.6rem; color: var(--text-dim); font-size: 0.86em; }
-  @media (hover: hover) {
-    .spec__row > * { transition: background-color 0.6s var(--ease-soft); }
-    :global(html:not(.is-scrolling)) .spec__row:hover > * { background-color: color-mix(in srgb, var(--text) 5%, transparent); transition-duration: 0.25s; }
-  }
+  .range :global(.range__media) { width: 100%; margin-bottom: 0.5rem; }
+  .range__name { font-size: var(--size-h2); }
+  .range__copy { color: var(--text-dim); max-width: 52ch; }
 
   @media (max-width: 860px) {
-    .spec { margin-top: 2.25rem; } /* phone cards paint inside their box */
-    .spec__head { grid-template-columns: 1fr; }
-    .spec__aside { grid-column: 1; grid-row: auto; }
-    .spec__cols { grid-template-columns: 1fr; row-gap: 2rem; }
-    /* Two-line rows: the name and symbol take the full width, the figures
-       sit under them in the same lanes as the header. Side by side, a phone
-       left the names a third of the width and wrapped them three deep. */
-    .spec__table, .spec__table thead, .spec__table tbody { display: block; }
-    .spec__table tr {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 6.4rem 4.6rem 1.8rem;
-      column-gap: 0;
-      align-items: baseline;
-    }
-    .spec__table th, .spec__table td { padding: 0; }
-    .spec__table thead th { padding-bottom: 0.75rem; letter-spacing: 0.08em; }
-    .spec__table thead th:nth-child(n) { width: auto; }
-    .spec__group th { grid-column: 1 / -1; padding: 1.5rem 0 0.55rem; }
-    .spec__row { border-top: 1px solid var(--line); padding: 0.6rem 0; row-gap: 0.15rem; }
-    .spec__row > * { border-top: 0; }
-    .spec__row th { grid-column: 1 / -1; padding-right: 0; }
-    .spec__row .spec__guaranteed { grid-column: 2; }
-    .spec__table .spec__unit { padding-left: 0.4rem; }
-  }
-
-  .apps-list { list-style: none; display: flex; flex-direction: column; }
-  .apps-list li {
-    padding-block: 0.7rem;
-    padding-inline: 0.2rem;
-    border-top: 1px solid var(--line);
-    font-size: var(--size-small);
-    color: var(--text-dim);
-  }
-  .commodity__cta { margin-top: 0.8rem; }
-
-  @media (max-width: 860px) {
-    .commodity__grid { grid-template-columns: 1fr; }
-    /* words first on small screens, so an anchor jump lands on the name */
-    .commodity__grid > .commodity__pin { order: 2; }
-    .commodity__pin-inner { position: static; }
-    .commodity :global(.commodity__media-detail) { width: 70%; }
+    .range__grid { grid-template-columns: 1fr; gap: 2.25rem; }
   }
 </style>

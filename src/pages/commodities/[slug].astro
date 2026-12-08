@@ -1,0 +1,382 @@
+---
+import Arrow from '../../components/Arrow.astro';
+import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
+import { commodities } from '../../data/commodities.js';
+
+// One page per commodity: its sample, its copy and its certificate, with the
+// certificate as a PDF at /downloads/<slug>.pdf (src/pages/downloads).
+export function getStaticPaths() {
+  return commodities.map((c) => ({ params: { slug: c.slug }, props: { c } }));
+}
+const { c } = Astro.props;
+
+// The certificate, laid out to be read. Rows are grouped as the certificate
+// groups them, and the groups are split into two columns of roughly equal
+// height, so the sheet is half as tall and every figure sits near its name.
+const columnsOf = (specs) => {
+  const groups = [...Map.groupBy(specs, (s) => s.group || '')];
+  const cols = [[], []];
+  let left = 0;
+  for (const g of groups) {
+    const col = left < specs.length / 2 ? 0 : 1;
+    cols[col].push(g);
+    if (col === 0) left += g[1].length;
+  }
+  return cols.filter((c) => c.length);
+};
+// 'Silicon dioxide (SiO₂)' -> name and symbol, set apart so either scans
+const labelOf = (p) => /^(.*?)\s*\(([^)]+)\)$/.exec(p)?.slice(1) ?? [p, ''];
+// 'max 0.50' -> ['≤', '0.50']: one quiet mark instead of a word on every row
+const boundOf = (v) => {
+  const m = /^(max|min)\s+(.*)$/.exec(v || '');
+  return m ? [m[1] === 'max' ? '≤' : '≥', m[2]] : ['', v];
+};
+---
+
+<Base
+  title={`${c.name}: Quality Parameters | Aevum`}
+  description={c.body}
+>
+  <article
+    id={c.slug}
+    class="section commodity"
+    data-cam={c.slug === 'clinker' ? 'seam' : 'benchWall'}
+    data-depth={c.name}
+  >
+    <nav class="container crumbs" aria-label="Breadcrumb">
+      <ol class="crumbs__list">
+        <li><a href="/commodities" class="crumbs__link">Commodities</a></li>
+        <li><a href={`/commodities/${c.slug}`} class="crumbs__link" aria-current="page">{c.name}</a></li>
+      </ol>
+    </nav>
+    <div class="container commodity__grid">
+      <!-- the sample: pinned while its certificate scrolls past -->
+      <div class="commodity__pin">
+        <div class="commodity__pin-inner">
+          <Media
+            src={c.panelImage}
+            alt={c.panelImageAlt}
+            class="commodity__media"
+            parallax="0.1"
+            ratio="4 / 5"
+            loading="eager"
+            data-reveal="strata"
+          />
+          <Media
+            src={c.image}
+            alt={c.imageAlt}
+            class="commodity__media-detail"
+            ratio="16 / 9"
+            data-reveal
+          />
+        </div>
+      </div>
+
+      <!-- the certificate -->
+      <div class="commodity__doc copy-shield" data-reveal="shade">
+        <h1 data-reveal>{c.name}</h1>
+        <p class="lede" data-reveal style="--reveal-delay: 0.08s">{c.intro}</p>
+        <p class="commodity__body" data-reveal>{c.body}</p>
+        <p class="commodity__body" data-reveal>{c.logistics}</p>
+
+        <div class="commodity__facts-block" data-reveal>
+          <h3 class="commodity__facts-title">Applications</h3>
+          <ul class="apps-list">
+            {c.applications.map((a) => (
+              <li>{a}</li>
+            ))}
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- the certificate, full width under the commodity -->
+      <div class="container">
+        <section class="spec copy-shield" data-reveal="shade" data-depth="Quality Parameters" aria-labelledby={`spec-${c.slug}`}>
+          <header class="spec__head">
+            <h3 class="spec__title" id={`spec-${c.slug}`} data-reveal>Quality parameters</h3>
+            {c.specStandard && <p class="spec__standard" data-reveal>{c.specStandard}</p>}
+            <div class="spec__aside" data-reveal>
+              <p class="spec__legend">
+                <span><span class="spec__bound">≤</span>maximum</span>
+                <span><span class="spec__bound">≥</span>minimum</span>
+              </p>
+              <p class="spec__note">{c.specsNote}</p>
+            </div>
+          </header>
+          <div class="spec__cols">
+            {columnsOf(c.specs).map((groups) => (
+              <table class="spec__table" data-reveal>
+                <thead>
+                  <tr>
+                    <th scope="col">Parameter</th>
+                    <th scope="col">Guaranteed</th>
+                    <th scope="col">Typical</th>
+                    <th scope="col"><span class="visually-hidden">Unit</span></th>
+                  </tr>
+                </thead>
+                {groups.map(([group, rows]) => (
+                  <tbody>
+                    {group && <tr class="spec__group"><th scope="rowgroup" colspan="4">{group}</th></tr>}
+                    {rows.map((r) => {
+                      const [name, symbol] = labelOf(r.param);
+                      const [mark, figure] = boundOf(r.spec);
+                      return (
+                        <tr class="spec__row">
+                          <th scope="row">
+                            <span class="spec__name">{name}</span>
+                            {symbol && <span class="spec__symbol">{symbol}</span>}
+                          </th>
+                          <td class="spec__guaranteed">
+                            {figure ? <>{mark && <span class="spec__bound">{mark}</span>}{figure}</> : <span class="spec__none">–</span>}
+                          </td>
+                          <td class="spec__typical">{r.typical || '–'}</td>
+                          <td class="spec__unit">{r.unit}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                ))}
+              </table>
+            ))}
+          </div>
+          <footer class="spec__foot">
+            <a href={`/downloads/${c.slug}.pdf`} download={`Aevum ${c.name} quality parameters.pdf`} class="btn">
+              Download PDF
+              <Arrow class="btn-arrow" dir="down" />
+            </a>
+            <a href={`/contact?commodity=${c.slug}`} class="btn commodity__cta">
+              Enquire about {c.name.toLowerCase()}
+              <Arrow class="btn-arrow" />
+            </a>
+          </footer>
+        </section>
+      </div>
+  </article>
+</Base>
+
+<style>
+  /* the page's first section, so it clears the nav as a page hero does */
+  .commodity { padding-top: clamp(8rem, 20vh, 11rem); }
+
+  /* where you are, top left: Commodities / this commodity */
+  .crumbs { margin-bottom: clamp(1.75rem, 3vw, 2.5rem); }
+  .crumbs__list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    font-family: var(--font-display);
+    font-size: var(--size-micro);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .crumbs__list li + li::before {
+    content: "/";
+    margin-inline: 0.75em;
+    color: var(--text-faint);
+  }
+  .crumbs__link {
+    color: var(--text-dim);
+    border-bottom: 1px solid transparent;
+    transition: color 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
+  }
+  .crumbs__link:hover { color: var(--gold-bright); border-color: var(--gold); }
+  .crumbs__link[aria-current="page"] { color: var(--ivory); }
+
+  .commodity__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  /* sticky sample column */
+  .commodity__pin { align-self: stretch; }
+  .commodity__pin-inner {
+    position: sticky;
+    top: 6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .commodity :global(.commodity__media) { width: 100%; }
+  .commodity :global(.commodity__media-detail) { width: 62%; margin-left: auto; }
+
+  .commodity__doc {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+  .commodity__doc h1 { font-size: var(--size-h1); letter-spacing: 0.1em; line-height: 1.18; }
+  .commodity__body { color: var(--text-dim); font-size: var(--size-body-lg); max-width: 56ch; }
+
+  .commodity__facts-block {
+    width: 100%;
+    border-top: 1px solid var(--line);
+    padding-top: 1.5rem;
+    margin-top: 0.5rem;
+  }
+  .commodity__facts-title {
+    font-size: var(--size-micro);
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+  }
+  /* ---- the certificate band */
+  /* close under its commodity's copy, with the full section gap after it.
+     The card above and this one each paint 1.75rem past their content (see
+     .copy-shield), so the gap clears both of those before it shows. */
+  .spec {
+    margin-top: calc(3.5rem + clamp(1.75rem, 3vw, 2.5rem));
+    display: grid;
+    gap: clamp(1.75rem, 3vw, 2.5rem);
+  }
+  .spec__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+    row-gap: 0.6rem;
+    align-items: end;
+    padding-bottom: clamp(1.5rem, 2.5vw, 2rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .spec__title { font-size: var(--size-h2); grid-column: 1; max-width: 22ch; }
+  .spec__foot { padding-top: clamp(1.25rem, 2vw, 1.75rem); border-top: 1px solid var(--line); }
+  .spec__foot { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .spec__foot .commodity__cta { margin-top: 0; }
+  .spec__standard { grid-column: 1; color: var(--text); font-size: var(--size-body); max-width: 46ch; }
+  .spec__aside {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+    display: grid;
+    gap: 0.6rem;
+  }
+  .spec__legend {
+    display: flex;
+    gap: 1.6rem;
+    font-family: var(--font-display);
+    font-size: var(--size-micro);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .spec__note { color: var(--text-dim); font-size: var(--size-small); max-width: 52ch; }
+
+  .spec__cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .spec__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  /* figures sit in fixed lanes right next to their names */
+  .spec__table th, .spec__table td {
+    padding: 0.62rem 0;
+    text-align: left;
+    vertical-align: baseline;
+    font-weight: 400;
+  }
+  .spec__table thead th {
+    padding: 0 0 0.75rem;
+    font-family: var(--font-display);
+    font-size: var(--size-micro);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .spec__table thead th:nth-child(2),
+  .spec__table thead th:nth-child(3) { text-align: right; }
+  .spec__table thead th:nth-child(2) { width: 8.5rem; }
+  .spec__table thead th:nth-child(3) { width: 5.5rem; }
+  .spec__table thead th:nth-child(4) { width: 2.6rem; }
+  .spec__group th {
+    padding: 1.6rem 0 0.55rem;
+    font-family: var(--font-display);
+    font-size: var(--size-micro);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .spec__table tbody:first-of-type .spec__group th { padding-top: 0.25rem; }
+  .spec__row > * { border-top: 1px solid var(--line); }
+  .spec__row th { padding-right: 1rem; }
+  .spec__name { color: var(--text); }
+  .spec__symbol {
+    margin-left: 0.55em;
+    color: var(--text-dim);
+    font-size: 0.86em;
+    white-space: nowrap;
+  }
+  .spec__table .spec__guaranteed,
+  .spec__table .spec__typical { text-align: right; white-space: nowrap; }
+  /* the guarantee binds, so it carries full ink; typical is the evidence */
+  .spec__guaranteed { color: var(--text); }
+  .spec__typical { color: var(--text-dim); }
+  .spec__bound { margin-right: 0.35em; color: var(--accent); }
+  .spec__none { color: var(--text-dim); }
+  .spec__table .spec__unit { padding-left: 0.6rem; color: var(--text-dim); font-size: 0.86em; }
+  @media (hover: hover) {
+    .spec__row > * { transition: background-color 0.6s var(--ease-soft); }
+    :global(html:not(.is-scrolling)) .spec__row:hover > * { background-color: color-mix(in srgb, var(--text) 5%, transparent); transition-duration: 0.25s; }
+  }
+
+  @media (max-width: 860px) {
+    .spec { margin-top: 2.25rem; } /* phone cards paint inside their box */
+    .spec__head { grid-template-columns: 1fr; }
+    .spec__aside { grid-column: 1; grid-row: auto; }
+    .spec__cols { grid-template-columns: 1fr; row-gap: 2rem; }
+    /* One row per parameter, as on desktop: the name wraps inside its own
+       column and the figures hold their lanes beside it. A step smaller, so
+       the name column keeps room to read. */
+    /* the card holds its width; the table fits it, never the other way */
+    .spec { grid-template-columns: minmax(0, 1fr); }
+    /* fixed: both tables take the same lanes, set by the header widths */
+    .spec__table { font-size: var(--size-small); line-height: 1.35; table-layout: fixed; }
+    .spec__table thead th { font-size: 0.6875rem; letter-spacing: 0.04em; }
+    .spec__table thead th:nth-child(2) { width: 5.25rem; }
+    .spec__table thead th:nth-child(3) { width: 3.6rem; }
+    .spec__table thead th:nth-child(4) { width: 1.8rem; }
+    .spec__row th { padding-right: 0.75rem; overflow-wrap: break-word; }
+    /* the space before the symbol parts it from the name; a margin would
+       indent it when it wraps to a line of its own */
+    .spec__symbol { margin-left: 0; }
+    .spec__table .spec__unit { padding-left: 0.4rem; }
+  }
+  @media (max-width: 359px) {
+    .spec__table { font-size: 0.875rem; }
+    .spec__table thead th { font-size: 0.625rem; letter-spacing: 0.02em; }
+    .spec__table thead th:nth-child(2) { width: 4.6rem; }
+    .spec__table thead th:nth-child(3) { width: 3.15rem; }
+    .spec__table thead th:nth-child(4) { width: 1.6rem; }
+  }
+
+  .apps-list { list-style: none; display: flex; flex-direction: column; }
+  .apps-list li {
+    padding-block: 0.7rem;
+    padding-inline: 0.2rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--size-small);
+    color: var(--text-dim);
+  }
+  .commodity__cta { margin-top: 0.8rem; }
+
+  @media (max-width: 860px) {
+    .commodity__grid { grid-template-columns: 1fr; }
+    /* words first on small screens, so an anchor jump lands on the name */
+    .commodity__grid > .commodity__pin { order: 2; }
+    .commodity__pin-inner { position: static; }
+    .commodity :global(.commodity__media-detail) { width: 70%; }
+  }
+</style>

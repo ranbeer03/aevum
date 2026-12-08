@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import ContactCTA from '../components/ContactCTA.astro';
 import Survey from '../components/Survey.astro';
+import Services from '../components/Services.astro';
 
 const pillars = [
   {
@@ -12,7 +13,7 @@ const pillars = [
   },
   {
     name: 'Execution',
-    copy: 'Specification, tonnage, laycan and documents, delivered as contracted. When something slips, you hear it from us first.',
+    copy: 'Specification, tonnage, laycan and documents are agreed in writing before a cargo moves, and you are kept informed at each stage through to delivery.',
   },
   {
     name: 'Continuity',
@@ -60,7 +61,7 @@ const pillars = [
       </div>
       <div class="who__media-col">
         <Media
-          src="/media/limestone-strata.jpg"
+          src="/media/limestone-strata.webp"
           alt="A cross-section of limestone strata, layer upon layer in ivory and grey"
           class="who__media"
           parallax="0.14"
@@ -98,9 +99,13 @@ const pillars = [
     </div>
   </section>
 
+  <!-- the ledger follows on the same ivory as What we trade: what Aevum
+       trades, then what it handles -->
+  <Services cam="seam" />
+
   <ContactCTA
-    heading="Talk to the desk."
-    copy="Tell us the commodity, the tonnage and where it needs to go. The desk replies with a firm offer."
+    heading="Talk to us."
+    copy="Tell us the commodity, the tonnage and where it needs to go, and our trading team will come back to you with an offer."
   />
 </Base>
 

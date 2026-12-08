@@ -168,8 +168,9 @@ a { color: inherit; text-decoration: none; }
 
 /* ============================================================
    preloader, first load only
-   The mark is the quarry face; the gold seam fills it bench by bench as the
-   model streams in (JS quantises --p, so the rise is stepped, not liquid).
+   The logo, stacked. The arch is the sun over the quarry's horizon; it rises
+   as the model streams in (JS quantises --p, so the rise is stepped, not
+   liquid), and stands full when the world is ready.
    ============================================================ */
 .loader {
   position: fixed;
@@ -189,25 +190,15 @@ a { color: inherit; text-decoration: none; }
 }
 html.is-loading, html.is-loading body { overflow: hidden; }
 
-.loader__mark { width: 72px; height: 72px; overflow: visible; }
-.loader__cut { fill: none; stroke: var(--gold); stroke-width: 1; opacity: 0.55; }
-.loader__seam {
-  fill: var(--gold);
-  opacity: 0.9;
-  /* the seam rises from the pit floor */
-  clip-path: inset(calc(100% - var(--p, 0) * 100%) 0 0 0);
-  transition: clip-path 0.5s var(--ease-out);
+.loader__mark { width: 128px; height: auto; overflow: visible; }
+.loader__arch {
+  transform-box: fill-box;
+  /* below the horizon at 0, risen at 1 */
+  transform: translateY(calc((1 - var(--p, 0)) * 100%));
+  transition: transform 0.5s var(--ease-out);
 }
-
-.loader__word {
-  font-family: var(--font-display);
-  font-size: var(--size-micro);
-  font-weight: 400;
-  letter-spacing: 0.34em;
-  text-indent: 0.34em;
-  text-transform: uppercase;
-  color: var(--text-faint);
-}
+/* the wordmark completes the stacked logo; 120px is its smallest on screen */
+.loader__word { width: 128px; }
 
 .loader__bar {
   width: 132px;
@@ -237,7 +228,7 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader, .loader__seam, .loader__bar span { transition-duration: 0.01ms; }
+  .loader, .loader__arch, .loader__bar span { transition-duration: 0.01ms; }
   .loader:not(.is-live) .loader__bar span { animation: none; transform: none; width: 100%; opacity: 0.35; }
 }
 

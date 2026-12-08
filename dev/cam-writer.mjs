@@ -6,7 +6,7 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { transform } from 'esbuild';
+import { parseAst } from 'vite';
 
 const WORLD = new URL('../src/scripts/world.js', import.meta.url);
 const N = (v) => Number(v).toFixed(1).replace(/\.0$/, '');
@@ -75,7 +75,7 @@ export function camWriter() {
 
             // Parse the result before committing it. This file is the whole 3D
             // world; a regex that damaged it would be a bad way to find out.
-            await transform(next, { loader: 'js', format: 'esm' });
+            parseAst(next);
 
             // Writing world.js would otherwise trip HMR, which reloads the
             // module and tears the live scene down: the model reloads and the

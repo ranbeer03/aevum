@@ -1,25 +1,51 @@
 ---
-import Sigil from './Sigil.astro';
+import Logo from './Logo.astro';
 import { nav } from '../data/site.js';
-const { pathname } = Astro.url;
+import { commodities } from '../data/commodities.js';
+// Astro 7 gives the home page as /index.html in the build
+const pathname = Astro.url.pathname.replace(/\/index\.html$/, '/');
 const current = (href) =>
   href === '/' ? pathname === '/' : pathname.startsWith(href);
+// Commodities opens a menu of the commodity pages on hover (desktop only)
+const menus = {
+  '/commodities': commodities.map((c) => ({ label: c.name, href: `/commodities/${c.slug}` })),
+};
 ---
 
-<header class="nav" id="site-nav">
+<!-- The header and drawer are kept across page changes (motion.js marks the
+     current page on each arrival): rebuilt per page, whatever the bar was
+     doing on a click (an open menu, a hover underline, its solid ground) cut
+     off in one frame as the old one was thrown away. -->
+<header class="nav" id="site-nav" transition:persist="nav">
   <div class="nav__inner">
-    <a href="/" class="nav__mark" aria-label="Aevum, home">
-      <Sigil class="nav__sigil" />
-      <span class="nav__wordmark">Aevum</span>
+    <a href="/" class="nav__mark" aria-label="Aevum Global, home">
+      <Logo variant="horizontal" class="nav__logo" />
     </a>
 
     <nav class="nav__links" aria-label="Primary">
       {nav.map((item) => (
-        <a
-          href={item.href}
-          class="nav__link"
-          aria-current={current(item.href) ? 'page' : undefined}
-        >{item.label}</a>
+        <div class="nav__item">
+          <a
+            href={item.href}
+            class="nav__link"
+            aria-current={current(item.href) ? 'page' : undefined}
+          >{item.label}</a>
+          {menus[item.href] && (
+            <div class="nav__menu">
+              <ul class="nav__menu-list">
+                {menus[item.href].map((sub) => (
+                  <li>
+                    <a
+                      href={sub.href}
+                      class="nav__menu-link"
+                      aria-current={pathname.replace(/\.html$/, '') === sub.href ? 'page' : undefined}
+                    >{sub.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       ))}
     </nav>
 
@@ -38,7 +64,7 @@ const current = (href) =>
   </div>
 </header>
 
-<div class="drawer" id="nav-drawer" aria-hidden="true">
+<div class="drawer" id="nav-drawer" aria-hidden="true" transition:persist="drawer">
   <nav class="drawer__links" aria-label="Menu">
     {nav.map((item, i) => (
       <a
@@ -110,21 +136,10 @@ const current = (href) =>
     padding-block: 1.15rem;
   }
 
-  .nav__mark {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    color: var(--ivory);
-  }
-  :global(.nav__sigil) { width: 1.5rem; color: var(--gold); }
-  .nav__wordmark {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    letter-spacing: 0.3em;
-    text-indent: 0.05em;
-    text-transform: uppercase;
-    translate: 0 0.05em;
-  }
+  /* The horizontal lockup, the brand's website-header logo. Its own minimum
+     is 160px wide: 2.4rem tall is about 186px, 2.1rem on phones about 163px. */
+  .nav__mark { display: flex; align-items: center; min-height: 44px; } /* HIG tap target */
+  :global(.nav__logo) { height: 2rem; }
 
   .nav__links {
     display: flex;
@@ -154,6 +169,52 @@ const current = (href) =>
   }
   .nav__link:hover, .nav__link[aria-current="page"] { color: var(--ivory); }
   .nav__link:hover::after, .nav__link[aria-current="page"]::after { transform: scaleX(1); }
+
+  /* The hover menu. Its padding-top is a bridge, so the pointer can travel
+     from the link down into the card without the menu closing. Opens on
+     focus too, so the keyboard reaches its links. No backdrop-filter: that
+     is reserved for the bar itself (see above). */
+  .nav__item { position: relative; }
+  .nav__menu {
+    position: absolute;
+    top: 100%;
+    left: -1.1rem;
+    padding-top: 0.6rem;
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 -0.35rem;
+    transition: opacity 0.3s var(--ease-out), translate 0.4s var(--ease-out), visibility 0s 0.3s;
+  }
+  .nav__item:not(.is-shut):hover .nav__menu,
+  .nav__item:not(.is-shut):focus-within .nav__menu {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition: opacity 0.3s var(--ease-out), translate 0.4s var(--ease-out), visibility 0s;
+  }
+  .nav__menu-list {
+    list-style: none;
+    min-width: 13rem;
+    padding: 0.5rem;
+    background: rgba(7, 21, 16, 0.94);
+    border: 1px solid rgba(198, 169, 108, 0.14);
+    border-radius: 0.9rem;
+  }
+  .nav__menu-link {
+    display: block;
+    padding: 0.7rem 0.6rem;
+    border-radius: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--text-dim);
+    transition: color 0.35s var(--ease-out), background-color 0.35s var(--ease-out);
+  }
+  .nav__menu-link:hover, .nav__menu-link:focus-visible { color: var(--ivory); background: rgba(243, 239, 228, 0.05); }
+  .nav__menu-link[aria-current="page"] { color: var(--gold); }
 
   .nav__cta { padding: 0.7rem 1.6rem; }
 
@@ -222,6 +283,7 @@ const current = (href) =>
   @media (max-width: 860px) {
     .nav__links, .nav__cta { display: none; }
     .nav__toggle { display: flex; }
+    :global(.nav__logo) { height: 1.8rem; }
   }
 
   /* The nav is the site's one glass surface. HIG liquid glass checklist:

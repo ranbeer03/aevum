@@ -1,0 +1,120 @@
+---
+// The services ledger, on an ivory plate: what Aevum actually does, set like
+// a document. On Home after the vessel chapter, and on Who We Are.
+const { cam = 'spiral' } = Astro.props;
+
+const services = [
+  {
+    name: 'Trading',
+    copy: 'Spot cargoes and term offtake, priced firm and executed to contract.',
+  },
+  {
+    name: 'Sourcing & Inspection',
+    copy: 'Offtake, inspection, stockpiling and documentation under one contract.',
+  },
+  {
+    name: 'Inland Logistics',
+    copy: 'Tipper fleets from quarry gate and plant gate to grinding mill, stockyard or berth.',
+  },
+  {
+    name: 'Vessel Chartering',
+    copy: 'Chartering through UAE ports, from the loading berth to the discharge port.',
+  },
+];
+
+const incoterms = ['EXW', 'FOB', 'CFR', 'CIF', 'DAP', 'DDP'];
+---
+
+<!-- solid from its first pixel (no plate reveal): on Home it follows a dark
+     pinned chapter, and the band sliding up whole is the turn of the page -->
+<section class="section chain is-light" data-depth="What We Handle" data-cam={cam}>
+  <div class="container">
+    <h2 class="chain__heading" data-reveal>What we handle</h2>
+    <div class="chain__rows">
+      <span class="chain__line" data-draw aria-hidden="true"></span>
+      <ul class="chain__list">
+        {services.map((s) => (
+          <li class="chain__row ledger-row" data-station data-reveal="row">
+            <h3 class="chain__name">{s.name}</h3>
+            <p class="chain__copy">{s.copy}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <p class="chain__terms" data-reveal>
+      {incoterms.map((t, i) => (
+        <>
+          <span class="chain__term">{t}</span>
+          {i < incoterms.length - 1 && <span class="chain__dot" aria-hidden="true">·</span>}
+        </>
+      ))}
+      <span class="chain__terms-note">Sold on the full Incoterms range.</span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .chain__heading { font-size: var(--size-h1); margin-bottom: var(--space-block); }
+  .chain__rows { position: relative; }
+  /* the route line rides down the station dots */
+  .chain__line {
+    position: absolute;
+    left: 5px;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  .chain__list { list-style: none; }
+  .chain__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(0.75rem, 2vw, 2rem);
+    padding: clamp(1.4rem, 2.6vw, 2.1rem) 0 clamp(1.4rem, 2.6vw, 2.1rem) clamp(1.8rem, 4vw, 3.2rem);
+    border-top: 1px solid var(--line);
+  }
+  .chain__row:last-child { border-bottom: 1px solid var(--line); }
+  /* station node: fills when the drawn line reaches it */
+  .chain__row::before {
+    content: "";
+    position: absolute;
+    left: 1px;
+    top: calc(clamp(1.4rem, 2.6vw, 2.1rem) + 0.55em);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    background: var(--ivory);
+    transition: background-color 0.9s var(--ease-soft);
+  }
+  .chain__row.passed::before { background: var(--accent); }
+  @media (hover: hover) {
+    :global(html:not(.is-scrolling)) .chain__row:hover::before { background: var(--accent); transition-duration: 0.9s; transition-delay: 80ms; }
+  }
+  /* status by weight of ink, not by the interactive colour */
+  .chain__name { font-size: var(--size-h3); color: var(--text-dim); }
+  .chain__row.passed .chain__name { color: var(--text); }
+  .chain__copy { color: var(--text-dim); max-width: 46ch; }
+  .chain__terms {
+    margin-top: var(--space-block);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.85rem;
+    color: var(--text);
+  }
+  .chain__term {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+    letter-spacing: 0.12em;
+  }
+  .chain__dot { color: var(--text-faint); }
+  .chain__terms-note { color: var(--text-dim); font-size: var(--size-small); }
+
+  @media (max-width: 860px) {
+    .chain__row { grid-template-columns: 1fr; gap: 0.6rem; }
+  }
+</style>

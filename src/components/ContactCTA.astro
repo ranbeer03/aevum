@@ -5,26 +5,25 @@ import Arrow from './Arrow.astro';
 import { contact } from '../data/site.js';
 const {
   heading = 'Tell us the cargo.',
-  copy = 'Commodity, grade, tonnage, delivery point and timing. The trading desk replies with a firm, executable offer.',
+  copy = 'Commodity, grade, tonnage, delivery point and timing. Our trading team will come back to you with an offer.',
 } = Astro.props;
 ---
 
 <section class="cta" data-depth="Enquire" data-cam="floor">
   <div class="container cta__inner">
     <hr class="rule cta__rule" data-reveal="rule" />
-    <div class="cta__grid">
-      <div class="cta__main">
-        <h2 class="cta__heading" data-reveal>{heading}</h2>
-        <p class="cta__copy" data-reveal style="--reveal-delay: 0.08s">{copy}</p>
-        <a href="/contact" class="btn btn--solid" data-reveal style="--reveal-delay: 0.16s">
-          Start an enquiry
-          <Arrow class="btn-arrow" />
-        </a>
-      </div>
-      <div class="cta__aside" data-reveal style="--reveal-delay: 0.2s">
-        <p class="small-caps">Or write directly</p>
-        <a class="cta__mail" href={`mailto:${contact.email}`}>{contact.email}</a>
-      </div>
+    <!-- the email sits with the enquiry it is the alternative to, not
+         stranded at the far side of the band -->
+    <div class="cta__main">
+      <h2 class="cta__heading" data-reveal>{heading}</h2>
+      <p class="cta__copy" data-reveal style="--reveal-delay: 0.08s">{copy}</p>
+      <a href="/contact" class="btn btn--solid" data-reveal style="--reveal-delay: 0.16s">
+        Start an enquiry
+        <Arrow class="btn-arrow" />
+      </a>
+      <p class="cta__direct" data-reveal style="--reveal-delay: 0.2s">
+        Or write directly to <a class="cta__mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+      </p>
     </div>
   </div>
 </section>
@@ -41,12 +40,6 @@ const {
     border-top-color: var(--forest-line);
     margin-bottom: clamp(2rem, 4vw, 3.2rem);
   }
-  .cta__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-    gap: clamp(2rem, 5vw, 5rem);
-    align-items: end;
-  }
   .cta__main {
     display: flex;
     flex-direction: column;
@@ -59,21 +52,11 @@ const {
     color: var(--text-dim);
     max-width: 46ch;
   }
-  .cta__aside {
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    align-items: flex-start;
-    padding-bottom: 0.4rem;
-  }
+  .cta__direct { color: var(--text-dim); font-size: var(--size-small); margin-top: -0.6rem; }
   .cta__mail {
-    color: var(--text-dim);
-    font-size: var(--size-body-lg);
-    transition: color 0.35s var(--ease-out);
+    color: var(--text);
+    border-bottom: 1px solid var(--line);
+    transition: color 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
   }
-  .cta__mail:hover { color: var(--gold-bright); }
-
-  @media (max-width: 860px) {
-    .cta__grid { grid-template-columns: 1fr; align-items: start; }
-  }
+  .cta__mail:hover { color: var(--gold-bright); border-color: var(--gold); }
 </style>

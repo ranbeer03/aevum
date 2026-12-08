@@ -514,7 +514,11 @@ function initClips() {
   }
   // Wait for the world before pulling the clip: on a slow connection it
   // otherwise competes with the model for bandwidth and holds the preloader.
+  // Only on a page that shows it, and once: the video element persists across
+  // page changes, and load() on every arrival restarted its 1 MB download.
   World.setClips([v]);
+  if (v.dataset.pulled || !document.querySelector('[data-clip-stage]')) return;
+  v.dataset.pulled = '1';
   World.whenReady.then(() => { v.preload = 'auto'; v.load(); });
 }
 
@@ -581,11 +585,9 @@ function closeDrawer() {
   lenis?.start();
 }
 
-// The header is NOT persisted: each page renders its own, so the active link
-// is right from the server. So it is rebound per page, and the scroll handler
-// looks the header up rather than holding one; bound once, it kept driving
-// the first page's header after it had been swapped out, and the menu button
-// on every later page did nothing.
+// The header is persisted across page changes (Nav.astro), so it is bound
+// once. The scroll handler still looks it up rather than holding one: cheap,
+// and it cannot end up driving a header that is no longer on the page.
 let lastY = 0;
 function onNavScroll() {
   const nav = document.getElementById('site-nav');
@@ -599,12 +601,35 @@ function onNavScroll() {
 }
 addEventListener('scroll', onNavScroll, { passive: true });
 
+// The header persists across page changes, so the page it marks as current
+// is set here on each arrival, by the same rule Nav.astro uses on the server.
+function markCurrent() {
+  const path = location.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+  document.querySelectorAll('.nav__link, .nav__menu-link, .drawer__link').forEach((a) => {
+    const href = a.getAttribute('href');
+    const on = a.classList.contains('nav__menu-link') ? path === href
+      : href === '/' ? path === '/' : path.startsWith(href);
+    if (on) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+
 function initNav() {
   const toggle = document.getElementById('nav-toggle');
   const drawer = document.getElementById('nav-drawer');
   lastY = scrollY;
+  markCurrent();
   if (!toggle || !drawer || toggle.dataset.bound) return;
   toggle.dataset.bound = '1';
+  // A click in a hover menu closes it, and it stays shut until the pointer
+  // leaves or comes back in (or a key is pressed in it): otherwise it hung
+  // open through the page change under a pointer that had not moved. Enter
+  // as well as leave: the page change can drop the leave.
+  document.querySelectorAll('.nav__item').forEach((item) => {
+    const reopen = () => item.classList.remove('is-shut');
+    item.addEventListener('click', (e) => { if (e.target.closest('a')) item.classList.add('is-shut'); });
+    for (const ev of ['pointerleave', 'pointerenter', 'keydown']) item.addEventListener(ev, reopen);
+  });
   toggle.addEventListener('click', () => {
     const open = drawer.classList.toggle('is-open');
     toggle.setAttribute('aria-expanded', String(open));
@@ -720,6 +745,9 @@ document.addEventListener('astro:before-swap', (e) => {
 // the entrance starts on the same frame the page appears.
 document.addEventListener('astro:after-swap', () => {
   shownEntry = entry();
+  // the kept header learns the new page before it is painted, so the link
+  // under the pointer keeps its underline through the swap
+  markCurrent();
   lenis?.start();
   placeScroll();
   enterPage();
