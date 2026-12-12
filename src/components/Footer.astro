@@ -9,7 +9,7 @@ const year = new Date().getFullYear();
   <div class="container">
     <div class="footer__top">
       <div class="footer__ident">
-        <Logo variant="wordmark" label="Aevum Global" class="footer__logo" />
+        <Logo label="Aevum Global" class="footer__logo" />
         <p class="footer__strap">{site.tagline}</p>
       </div>
 
@@ -65,8 +65,8 @@ const year = new Date().getFullYear();
     gap: clamp(2.5rem, 6vw, 6rem);
     padding-bottom: clamp(3rem, 6vw, 5rem);
   }
-  /* the wordmark, the brand's footer logo */
-  :global(.footer__logo) { height: 3.4rem; margin-bottom: 1.6rem; }
+  /* the stacked logo, mark over the name, as in the header */
+  :global(.footer__logo) { width: 11rem; margin-bottom: 1.6rem; }
   .footer__strap { max-width: 30ch; line-height: 1.7; }
   .footer__heading {
     font-family: var(--font-display);

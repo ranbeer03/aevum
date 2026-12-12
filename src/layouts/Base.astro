@@ -17,7 +17,6 @@ import displayWoff2 from '@fontsource/albert-sans/files/albert-sans-latin-400-no
 import spectralWoff2 from '@fontsource/spectral/files/spectral-latin-400-normal.woff2?url';
 import Nav from '../components/Nav.astro';
 import Logo from '../components/Logo.astro';
-import markSvg from '../assets/logo/aevum-mark-on-dark.svg?raw';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site.js';
 
@@ -41,9 +40,6 @@ const canonical = new URL(
   site.domain,
 ).href;
 const fontFaces = [albert400, albert500, spectral400, spectral400Italic].join('\n');
-// The preloader draws the mark itself, so the arch can rise over the horizon
-// as the world loads: the brand file's two shapes, arch then horizon.
-const [archPath, horizonPath] = [...markSvg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
 ---
 
 <!doctype html>
@@ -115,27 +111,13 @@ const [archPath, horizonPath] = [...markSvg.matchAll(/ d="([^"]+)"/g)].map((m) =
   <body>
     <!-- Design contract (thesis, world, story, first viewport): DESIGN.md -->
     <a class="visually-hidden" href="#main">Skip to content</a>
-    <!-- First load only. The logo, stacked: the arch rises over its horizon
-         bench by bench as the quarry model streams in, and the page and the
-         world are revealed together. -->
+    <!-- First load only. Grains of stone gather into the arch over the gold
+         horizon as the quarry streams in (src/scripts/loader.js), then the
+         logo flies into the header as the page and the world arrive. -->
     <div class="loader" id="loader" role="status">
-      <svg class="loader__mark" viewBox="188.50 151.35 532.00 265.40" aria-hidden="true">
-        <defs>
-          <linearGradient id="loader-horizon" gradientUnits="userSpaceOnUse" x1="192.50" y1="0" x2="716.50" y2="0">
-            <stop offset="0" stop-color="#C6A96C" stop-opacity="0" />
-            <stop offset=".2" stop-color="#C6A96C" />
-            <stop offset=".8" stop-color="#C6A96C" />
-            <stop offset="1" stop-color="#C6A96C" stop-opacity="0" />
-          </linearGradient>
-          <!-- the sky: everything above the horizon line (y 406) -->
-          <clipPath id="loader-sky"><rect x="188.5" y="140" width="532" height="266" /></clipPath>
-        </defs>
-        <g clip-path="url(#loader-sky)"><path class="loader__arch" fill="#F3EFE4" d={archPath} /></g>
-        <path fill="url(#loader-horizon)" d={horizonPath} />
-      </svg>
-      <Logo variant="wordmark" class="loader__word" />
-      <div class="loader__bar" aria-hidden="true"><span></span></div>
-      <!-- the live region announces this, not the logo above it -->
+      <canvas class="loader__ground" aria-hidden="true"></canvas>
+      <Logo class="loader__logo" />
+      <!-- the live region announces this, not the logo -->
       <span class="visually-hidden">Loading</span>
     </div>
     <div class="world" aria-hidden="true" transition:persist="world">

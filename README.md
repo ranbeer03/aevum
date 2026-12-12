@@ -175,9 +175,13 @@ That is the whole integration. What happens automatically:
 
 - **The page waits for it, once.** On first load the branded preloader
   (`.loader` in `Base.astro`: the stacked logo) holds the page while the model
-  streams; the arch rises over its horizon in fifths from `GLTFLoader`'s
-  progress events, and the
-  copy reveals in the same moment the world appears. It lifts on success, on
+  streams. The gold horizon draws in CSS at first paint; `src/scripts/loader.js`
+  gathers grains of stone into the arch, lowest first, at the pace of
+  `GLTFLoader`'s progress events (never faster than 1.4s), and a pointer or a
+  finger scatters them. Then the arch sets solid, the name rises, and the logo
+  flies onto the header's own logo (`html.is-landing` hides that one until it
+  lands) while the ground fades off the world and the copy rises. Reduced
+  motion, or a tab loaded in the background, skips the grains and the flight. It lifts on success, on
   failure, when the device skips the model, and on an 8-second timeout, and
   an inline failsafe in `<head>` removes it after 10s even if the bundle never
   boots. Client-side navigations strip it from the incoming document, so it is
@@ -299,8 +303,8 @@ commodity preselect, and the position restored on Back.
 
 **One entrance, never two.** Each of these was a double animation once:
 
-- **The loader's exit** has explicit start values (`opacity: [1, 0]`,
-  `transform: ['scale(1)', ...]`). Animated from `transform: none`, Motion
+- **The loader's exit** (the logo's flight) has explicit start values
+  (`transform: ['translate(0px, 0px) scale(1)', ...]`). Animated from `transform: none`, Motion
   starts from a zero matrix, so the full-screen mark collapsed to a point and
   grew back as a box while it faded. It is also on its own layer from the
   first paint (`will-change`); promoted only as it left, it had no tiles and

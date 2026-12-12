@@ -19,7 +19,7 @@ const menus = {
 <header class="nav" id="site-nav" transition:persist="nav">
   <div class="nav__inner">
     <a href="/" class="nav__mark" aria-label="Aevum Global, home">
-      <Logo variant="horizontal" class="nav__logo" />
+      <Logo class="nav__logo" />
     </a>
 
     <nav class="nav__links" aria-label="Primary">
@@ -133,13 +133,13 @@ const menus = {
     display: flex;
     align-items: center;
     gap: 2rem;
-    padding-block: 1.15rem;
+    padding-block: 0.9rem;
   }
 
-  /* The horizontal lockup, the brand's website-header logo. Its own minimum
-     is 160px wide: 2.4rem tall is about 186px, 2.1rem on phones about 163px. */
+  /* The stacked logo, mark over the name, at the brand's smallest size for it
+     on screen: 120px wide. */
   .nav__mark { display: flex; align-items: center; min-height: 44px; } /* HIG tap target */
-  :global(.nav__logo) { height: 2rem; }
+  :global(.nav__logo) { width: 120px; }
 
   .nav__links {
     display: flex;
@@ -283,7 +283,6 @@ const menus = {
   @media (max-width: 860px) {
     .nav__links, .nav__cta { display: none; }
     .nav__toggle { display: flex; }
-    :global(.nav__logo) { height: 1.8rem; }
   }
 
   /* The nav is the site's one glass surface. HIG liquid glass checklist:

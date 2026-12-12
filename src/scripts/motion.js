@@ -13,6 +13,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import { World } from './world.js';
+import { grains } from './loader.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -96,49 +97,76 @@ function jumpTo(y) {
 }
 
 /* --------------------------------------------------------------- preloader */
-// The page is held behind the mark until the world can be shown, so the copy
+// The page is held behind the logo until the world can be shown, so the copy
 // and the quarry arrive in the same moment. First load only: a client-side
 // navigation strips the incoming document's loader before the swap.
+// Grains gather into the arch as the world loads (loader.js), the arch sets
+// solid and the name rises under it, then the logo flies to its place in the
+// header while the ground clears off the quarry.
 const shown = (() => {
   const el = document.getElementById('loader');
   if (!el) return Promise.resolve();
+  const html = document.documentElement;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Reduced motion, or a tab opened in the background where rAF never ticks:
+  // no grains and no flight. The logo is simply there, then gives way.
+  const still = reduced || document.hidden;
+  const sand = still ? null : grains(el);
+  World.progress = (p) => { if (sand) sand.progress = p; };
 
-  // `is-live` switches the bar from its indeterminate sweep to real progress.
-  // Before the bundle has finished downloading there is nothing honest to
-  // measure, and a bar frozen at zero reads as a broken page.
-  const set = (p) => {
-    el.classList.add('is-live');
-    el.style.setProperty('--p', p.toFixed(3));
-  };
-  // Benches, not liquid: the seam steps up in fifths the way the pit does.
-  World.progress = (p) => set(Math.floor(p * 5) / 5);
+  return new Promise((resolve) => {
+    Promise.all([
+      // Never hostage to the network: show the site regardless after 8s.
+      Promise.race([World.whenReady, wait(8000)]),
+      // ...and never a flash.
+      wait(600),
+    ]).then(async () => {
+      if (sand) {
+        sand.ready();
+        await Promise.race([sand.formed, wait(4000)]);
+      }
+      if (still || document.hidden) {
+        html.classList.remove('is-loading');
+        lenis?.start();
+        World.intro();
+        if (document.hidden) el.remove();
+        else animate(el, { opacity: [1, 0] }, { duration: 0.6, ease: EASE }).finished.then(() => el.remove());
+        setTimeout(resolve, 180);
+        return;
+      }
 
-  const done = async () => {
-    set(1);
-    // let the seam top out before the mark leaves
-    await new Promise((r) => setTimeout(r, 380));
-    document.documentElement.classList.remove('is-loading');
-    lenis?.start();
-    // The world arrives as a move, not a cut, and the copy rises into it: the
-    // camera flight and the mark's exit start on the same frame.
-    World.intro();
-    if (reduced) { el.remove(); return; }
-    // Explicit start values: from `transform: none` Motion interpolates a
-    // zero matrix, which collapsed the full-screen mark to a point and grew
-    // it back as a box while it faded.
-    animate(el, { opacity: [1, 0], transform: ['scale(1)', 'scale(1.04)'] }, { duration: 0.7, ease: EASE })
-      .finished.then(() => el.remove());
-    // Hand back before the mark has finished fading, so the content is already
-    // rising through it rather than waiting for a blank screen to clear.
-    await new Promise((r) => setTimeout(r, 180));
-  };
+      // the arch sets solid as its grains fade, and the name rises under it
+      sand.dissolve();
+      el.classList.add('is-formed');
+      await wait(850); // GLOBAL is still settling as the logo sets off
 
-  return Promise.all([
-    // Never hostage to the network: show the site regardless after 8s.
-    Promise.race([World.whenReady, new Promise((r) => setTimeout(r, 8000))]),
-    // ...and never a flash: hold the mark long enough to read as intentional.
-    new Promise((r) => setTimeout(r, 600)),
-  ]).then(done);
+      // The flight, onto the header's own logo, which takes over at the same
+      // size and place. Lenis stays stopped until it lands: a scroll on the
+      // way would slide the header, and the logo's landing spot with it.
+      html.classList.remove('is-loading');
+      html.classList.add('is-landing');
+      el.style.pointerEvents = 'none';
+      World.intro();
+      const logo = el.querySelector('.loader__logo');
+      const from = logo.getBoundingClientRect();
+      const to = document.querySelector('.nav__logo')?.getBoundingClientRect();
+      animate(el.querySelector('.loader__ground'), { opacity: [1, 0] }, { duration: 0.9, ease: EASE });
+      const flight = to && to.bottom > 0
+        ? animate(logo, {
+            transform: [
+              'translate(0px, 0px) scale(1)',
+              `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})`,
+            ],
+          }, { duration: 0.95, ease: EASE_CUT })
+        : animate(logo, { opacity: [1, 0] }, { duration: 0.5, ease: EASE }); // header scrolled away
+      // the copy rises as the logo comes in to land
+      setTimeout(resolve, 450);
+      await flight.finished;
+      html.classList.remove('is-landing');
+      el.remove();
+      lenis?.start();
+    });
+  });
 })();
 
 /* ----------------------------------------------------------------- reveals */

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="188.50 151.35 532.00 265.40" role="img" aria-label="Aevum Global">
-  <title>Aevum Global</title>
-  <defs><linearGradient id="aevum-hzm-on-dark" gradientUnits="userSpaceOnUse" x1="192.50" y1="0" x2="716.50" y2="0"><stop offset="0" stop-color="#C6A96C" stop-opacity="0"/><stop offset=".2" stop-color="#C6A96C"/><stop offset=".8" stop-color="#C6A96C"/><stop offset="1" stop-color="#C6A96C" stop-opacity="0"/></linearGradient></defs>
-  <path fill="#F3EFE4" d="M292.23 406.00A177.85 177.85 0 1 1 616.77 406.00L614.09 406.00A172.55 172.55 0 1 0 294.91 406.00Z"/>
-  <path fill="url(#aevum-hzm-on-dark)" d="M192.50 406.00Q454.50 392.50 716.50 406.00Q454.50 419.50 192.50 406.00Z"/>
-</svg>

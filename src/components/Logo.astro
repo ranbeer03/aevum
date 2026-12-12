@@ -3,11 +3,11 @@
 // vectors rebuilt from the approved artwork; their colours are the brand's own
 // ivory, gold and forest). `label` names it for assistive tech; leave it out
 // where the surrounding link already carries the name.
-import horizontal from '../assets/logo/aevum-horizontal-on-dark.svg?raw';
+import stacked from '../assets/logo/aevum-stacked-on-dark.svg?raw';
 import wordmark from '../assets/logo/aevum-wordmark-on-dark.svg?raw';
 
-const { variant = 'horizontal', label, class: cls = '' } = Astro.props;
-const raw = ({ horizontal, wordmark })[variant];
+const { variant = 'stacked', label, class: cls = '' } = Astro.props;
+const raw = ({ stacked, wordmark })[variant];
 const svg = raw
   .replace(/<title>.*?<\/title>\s*/, '')
   .replace(/ role="img" aria-label="[^"]*"/, label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true" focusable="false"');

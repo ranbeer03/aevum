@@ -104,7 +104,9 @@
    ============================================================ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+/* the scrollbar's gutter is kept while the preloader hides the scrollbar, so
+   the header does not shift sideways when it comes back */
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; scrollbar-gutter: stable; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 
@@ -168,68 +170,58 @@ a { color: inherit; text-decoration: none; }
 
 /* ============================================================
    preloader, first load only
-   The logo, stacked. The arch is the sun over the quarry's horizon; it rises
-   as the model streams in (JS quantises --p, so the rise is stepped, not
-   liquid), and stands full when the world is ready.
+   The stacked logo. The gold horizon draws itself here at first paint;
+   loader.js gathers grains of stone into the arch above it as the world
+   loads, `is-formed` sets the arch solid and raises the name, and motion.js
+   flies the logo into the header while the ground fades off the quarry.
    ============================================================ */
 .loader {
   position: fixed;
   inset: 0;
   z-index: 9000;
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1.4rem;
-  background: var(--forest-900);
-  /* Its own layer from the first paint. Promoted only when its exit began,
-     the full-screen loader had no tiles ready: it vanished for a frame, then
-     came back as a box rasterising outward from the centre while it faded.
-     Motion owns the exit; a CSS transition here as well made two engines
-     animate one element. */
-  will-change: opacity, transform;
+  place-items: center;
+  touch-action: none; /* a finger drag scatters the grains, it does not scroll */
 }
 html.is-loading, html.is-loading body { overflow: hidden; }
 
-.loader__mark { width: 128px; height: auto; overflow: visible; }
-.loader__arch {
-  transform-box: fill-box;
-  /* below the horizon at 0, risen at 1 */
-  transform: translateY(calc((1 - var(--p, 0)) * 100%));
-  transition: transform 0.5s var(--ease-out);
-}
-/* the wordmark completes the stacked logo; 120px is its smallest on screen */
-.loader__word { width: 128px; }
-
-.loader__bar {
-  width: 132px;
-  height: 1px;
-  background: rgba(198, 169, 108, 0.2);
-  overflow: hidden;
-}
-.loader__bar span {
-  display: block;
+/* the ground, and the canvas the grains are drawn on */
+.loader__ground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  background: var(--gold);
-  transform: scaleX(var(--p, 0));
-  transform-origin: left;
-  transition: transform 0.35s linear;
+  background: var(--forest-900);
+  will-change: opacity;
 }
+.loader__logo {
+  position: relative;
+  width: clamp(200px, 22vw, 290px);
+  transform-origin: 0 0; /* the flight is measured from its top-left corner */
+  will-change: transform;
+}
+/* the brand file's four shapes, in order: arch, horizon, AEVUM, GLOBAL */
+.loader__logo path { opacity: 0; transform-box: fill-box; }
+.loader__logo path:nth-of-type(2) {
+  opacity: 1;
+  transform-origin: center;
+  animation: loader-horizon 1.2s var(--ease-out) 0.15s both;
+}
+@keyframes loader-horizon { from { transform: scaleX(0); } }
+.loader__logo path:nth-of-type(1) { transition: opacity 0.45s var(--ease-out); }
+.loader__logo path:nth-of-type(n+3) {
+  transform: translateY(35%);
+  transition: opacity 0.6s var(--ease-out), transform 0.8s var(--ease-out);
+}
+.loader__logo path:nth-of-type(3) { transition-delay: 0.2s; }
+.loader__logo path:nth-of-type(4) { transition-delay: 0.34s; }
+.loader.is-formed .loader__logo path { opacity: 1; transform: none; }
 
-/* Indeterminate until the first real progress event. See motion.js. */
-.loader:not(.is-live) .loader__bar span {
-  width: 34%;
-  transform: translateX(-100%);
-  transition: none;
-  animation: loader-sweep 1.5s ease-in-out infinite;
-}
-@keyframes loader-sweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(294%); }
-}
+/* the header's own logo waits for the flying one to land on it */
+html.is-landing .nav__logo { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader, .loader__arch, .loader__bar span { transition-duration: 0.01ms; }
-  .loader:not(.is-live) .loader__bar span { animation: none; transform: none; width: 100%; opacity: 0.35; }
+  .loader__logo path { opacity: 1; transform: none; animation: none; transition: none; }
 }
 
 /* Set by the failsafe in Base.astro when the bundle never arrives: the page
