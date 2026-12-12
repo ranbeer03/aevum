@@ -70,16 +70,34 @@ export const commodities = [
       'The Hajar mountains of Fujairah and Ras Al Khaimah hold some of the region’s richest limestone reserves. Aevum trades the stone at its source.',
     body:
       'Cement-grade and high-calcium limestone from established Hajar-range quarries, crushed and screened to the fraction you specify, from fine cuts to graded lump. Chemistry is defined per contract and verified by independent analysis where required.',
+    // From an independent laboratory's certificate of quality for the 40-80 mm
+    // fraction, tested March 2026. One sample's results, so typical figures
+    // only: the page and the sheet drop the guaranteed column when no row has
+    // a `spec`. Units follow the certificate (chemistry by mass, %).
+    specStandard: 'Limestone in the 40–80 mm fraction.',
     specsNote:
-      'Granulometry is cut to customer-specified fractions. Certificates of analysis are available on request.',
-    // TODO(client): the guaranteed and typical figures for each row, and the
-    // standard the stone suits (`specStandard`, as on clinker)
+      'Moisture to ASTM C25; shatter, tumbler and decrepitation indices to IS 9963, IS 6495 and IS 10345; sieve analysis to BS 812-103.1. Typical values are from a recent certificate of analysis. Other fractions are cut to order, and certificates are available on request.',
     specs: [
-      { group: 'Chemical parameters', param: 'Calcium carbonate (CaCO₃)', unit: '%' },
-      { group: 'Chemical parameters', param: 'Silicon dioxide (SiO₂)', unit: '%' },
-      { group: 'Chemical parameters', param: 'Magnesium oxide (MgO)', unit: '%' },
-      { group: 'Physical parameters', param: 'Moisture', unit: '%' },
-      { group: 'Physical parameters', param: 'Granulometry', unit: 'mm' },
+      { group: 'Chemical parameters', param: 'Loss on ignition (LOI)', typical: '43.6', unit: '%' },
+      { group: 'Chemical parameters', param: 'Calcium oxide (CaO)', typical: '55.10', unit: '%' },
+      { group: 'Chemical parameters', param: 'Silicon dioxide (SiO₂)', typical: '0.45', unit: '%' },
+      { group: 'Chemical parameters', param: 'Aluminium oxide (Al₂O₃)', typical: '0.05', unit: '%' },
+      { group: 'Chemical parameters', param: 'Ferric oxide (Fe₂O₃)', typical: '0.03', unit: '%' },
+      { group: 'Chemical parameters', param: 'Magnesium oxide (MgO)', typical: '0.49', unit: '%' },
+      { group: 'Chemical parameters', param: 'Sodium oxide (Na₂O)', typical: '0.01', unit: '%' },
+      { group: 'Chemical parameters', param: 'Potassium oxide (K₂O)', typical: '0.02', unit: '%' },
+      { group: 'Chemical parameters', param: 'Sulphur (S)', typical: '0.007', unit: '%' },
+      { group: 'Chemical parameters', param: 'Phosphorus (P)', typical: '0.002', unit: '%' },
+      { group: 'Chemical parameters', param: 'Chloride (Cl)', typical: '0.01', unit: '%' },
+      { group: 'Physical parameters', param: 'Moisture', typical: '0.12', unit: '%' },
+      { group: 'Physical parameters', param: 'Shatter index (+10 mm)', typical: '97.9', unit: '%' },
+      { group: 'Physical parameters', param: 'Tumbler index (6.3 mm)', typical: '90.2', unit: '%' },
+      { group: 'Physical parameters', param: 'Decrepitation index (−15 mm)', typical: '2.8', unit: '%' },
+      { group: 'Size distribution, cumulative passing', param: 'Passing 80 mm', typical: '100', unit: '%' },
+      { group: 'Size distribution, cumulative passing', param: 'Passing 63 mm', typical: '91', unit: '%' },
+      { group: 'Size distribution, cumulative passing', param: 'Passing 50 mm', typical: '31', unit: '%' },
+      { group: 'Size distribution, cumulative passing', param: 'Passing 40 mm', typical: '2', unit: '%' },
+      { group: 'Size distribution, cumulative passing', param: 'Passing 37.5 mm', typical: '1', unit: '%' },
     ],
     applications: [
       'Cement raw meal',

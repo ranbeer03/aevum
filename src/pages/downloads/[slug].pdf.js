@@ -118,7 +118,9 @@ function sheet(c) {
     const w = doc.widthOfString(t, { characterSpacing: 1.2 });
     doc.text(t, right ? x - w : x, y, { characterSpacing: 1.2, lineBreak: false, baseline: 'alphabetic' });
   };
-  label('PARAMETER', M); label('GUARANTEED', GUAR, true); label('TYPICAL', TYP, true);
+  // a sheet with no guaranteed figures (one tested sample) shows typical only
+  const guaranteed = c.specs.some((r) => r.spec);
+  label('PARAMETER', M); if (guaranteed) label('GUARANTEED', GUAR, true); label('TYPICAL', TYP, true);
   y += 8;
 
   let group = null;
@@ -140,13 +142,15 @@ function sheet(c) {
     if (symbol) { doc.fillColor(DIM); rich(doc, symbol, x + 5, base, 8.5); }
 
     const [bound, figure] = boundOf(r.spec);
-    doc.font('serif').fontSize(10).fillColor(figure ? INK : DIM);
-    const fig = figure || '–';
-    const fw = doc.widthOfString(fig);
-    doc.text(fig, GUAR - fw, base, { lineBreak: false, baseline: 'alphabetic' });
-    if (bound) {
-      doc.font('sans').fontSize(7.5).fillColor(ACCENT);
-      doc.text(bound, GUAR - fw - 4 - doc.widthOfString(bound), base, { lineBreak: false, baseline: 'alphabetic' });
+    if (guaranteed) {
+      doc.font('serif').fontSize(10).fillColor(figure ? INK : DIM);
+      const fig = figure || '–';
+      const fw = doc.widthOfString(fig);
+      doc.text(fig, GUAR - fw, base, { lineBreak: false, baseline: 'alphabetic' });
+      if (bound) {
+        doc.font('sans').fontSize(7.5).fillColor(ACCENT);
+        doc.text(bound, GUAR - fw - 4 - doc.widthOfString(bound), base, { lineBreak: false, baseline: 'alphabetic' });
+      }
     }
     doc.font('serif').fontSize(10).fillColor(r.typical ? INK : DIM);
     const typ = r.typical || '–';

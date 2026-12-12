@@ -10,6 +10,8 @@ export function getStaticPaths() {
   return commodities.map((c) => ({ params: { slug: c.slug }, props: { c } }));
 }
 const { c } = Astro.props;
+// A sheet with no guaranteed figures (one tested sample) shows typical only.
+const guaranteed = c.specs.some((s) => s.spec);
 
 // The certificate, laid out to be read. Rows are grouped as the certificate
 // groups them, and the groups are split into two columns of roughly equal
@@ -99,10 +101,12 @@ const boundOf = (v) => {
             <h3 class="spec__title" id={`spec-${c.slug}`} data-reveal>Quality parameters</h3>
             {c.specStandard && <p class="spec__standard" data-reveal>{c.specStandard}</p>}
             <div class="spec__aside" data-reveal>
-              <p class="spec__legend">
-                <span><span class="spec__bound">≤</span>maximum</span>
-                <span><span class="spec__bound">≥</span>minimum</span>
-              </p>
+              {guaranteed && (
+                <p class="spec__legend">
+                  <span><span class="spec__bound">≤</span>maximum</span>
+                  <span><span class="spec__bound">≥</span>minimum</span>
+                </p>
+              )}
               <p class="spec__note">{c.specsNote}</p>
             </div>
           </header>
@@ -112,14 +116,14 @@ const boundOf = (v) => {
                 <thead>
                   <tr>
                     <th scope="col">Parameter</th>
-                    <th scope="col">Guaranteed</th>
-                    <th scope="col">Typical</th>
-                    <th scope="col"><span class="visually-hidden">Unit</span></th>
+                    {guaranteed && <th scope="col" class="spec__col-g">Guaranteed</th>}
+                    <th scope="col" class="spec__col-t">Typical</th>
+                    <th scope="col" class="spec__col-u"><span class="visually-hidden">Unit</span></th>
                   </tr>
                 </thead>
                 {groups.map(([group, rows]) => (
                   <tbody>
-                    {group && <tr class="spec__group"><th scope="rowgroup" colspan="4">{group}</th></tr>}
+                    {group && <tr class="spec__group"><th scope="rowgroup" colspan={guaranteed ? 4 : 3}>{group}</th></tr>}
                     {rows.map((r) => {
                       const [name, symbol] = labelOf(r.param);
                       const [mark, figure] = boundOf(r.spec);
@@ -129,9 +133,11 @@ const boundOf = (v) => {
                             <span class="spec__name">{name}</span>
                             {symbol && <span class="spec__symbol">{symbol}</span>}
                           </th>
-                          <td class="spec__guaranteed">
-                            {figure ? <>{mark && <span class="spec__bound">{mark}</span>}{figure}</> : <span class="spec__none">–</span>}
-                          </td>
+                          {guaranteed && (
+                            <td class="spec__guaranteed">
+                              {figure ? <>{mark && <span class="spec__bound">{mark}</span>}{figure}</> : <span class="spec__none">–</span>}
+                            </td>
+                          )}
                           <td class="spec__typical">{r.typical || '–'}</td>
                           <td class="spec__unit">{r.unit}</td>
                         </tr>
@@ -296,11 +302,11 @@ const boundOf = (v) => {
     text-transform: uppercase;
     color: var(--text-dim);
   }
-  .spec__table thead th:nth-child(2),
-  .spec__table thead th:nth-child(3) { text-align: right; }
-  .spec__table thead th:nth-child(2) { width: 8.5rem; }
-  .spec__table thead th:nth-child(3) { width: 5.5rem; }
-  .spec__table thead th:nth-child(4) { width: 2.6rem; }
+  .spec__table thead .spec__col-g,
+  .spec__table thead .spec__col-t { text-align: right; }
+  .spec__table thead .spec__col-g { width: 8.5rem; }
+  .spec__table thead .spec__col-t { width: 5.5rem; }
+  .spec__table thead .spec__col-u { width: 2.6rem; }
   .spec__group th {
     padding: 1.6rem 0 0.55rem;
     font-family: var(--font-display);
@@ -345,9 +351,9 @@ const boundOf = (v) => {
     /* fixed: both tables take the same lanes, set by the header widths */
     .spec__table { font-size: var(--size-small); line-height: 1.35; table-layout: fixed; }
     .spec__table thead th { font-size: 0.6875rem; letter-spacing: 0.04em; }
-    .spec__table thead th:nth-child(2) { width: 5.25rem; }
-    .spec__table thead th:nth-child(3) { width: 3.6rem; }
-    .spec__table thead th:nth-child(4) { width: 1.8rem; }
+    .spec__table thead .spec__col-g { width: 5.25rem; }
+    .spec__table thead .spec__col-t { width: 3.6rem; }
+    .spec__table thead .spec__col-u { width: 1.8rem; }
     .spec__row th { padding-right: 0.75rem; overflow-wrap: break-word; }
     /* the space before the symbol parts it from the name; a margin would
        indent it when it wraps to a line of its own */
@@ -357,9 +363,9 @@ const boundOf = (v) => {
   @media (max-width: 359px) {
     .spec__table { font-size: 0.875rem; }
     .spec__table thead th { font-size: 0.625rem; letter-spacing: 0.02em; }
-    .spec__table thead th:nth-child(2) { width: 4.6rem; }
-    .spec__table thead th:nth-child(3) { width: 3.15rem; }
-    .spec__table thead th:nth-child(4) { width: 1.6rem; }
+    .spec__table thead .spec__col-g { width: 4.6rem; }
+    .spec__table thead .spec__col-t { width: 3.15rem; }
+    .spec__table thead .spec__col-u { width: 1.6rem; }
   }
 
   .apps-list { list-style: none; display: flex; flex-direction: column; }

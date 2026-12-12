@@ -119,7 +119,7 @@ Everything pending is a data edit, not code surgery:
 | FZE address | `src/data/site.js` → `contact.address` | generic until received |
 | Form endpoint | `src/data/site.js` → `FORM_KEY` (free key from web3forms.com, submissions → email) | button drafts an email until set |
 | Partner names | `src/data/site.js` → `partners` (activates "Working alongside" strip) | wait for Jai's clearance. Note: "ABGT" could not be verified as an entity; confirm exact name before publishing |
-| Commodity specs | `src/data/commodities.js` → `specs[].spec` / `typical` (and `specStandard`) | limestone rows show a dash until its figures arrive; the page and its PDF both update |
+| Commodity specs | `src/data/commodities.js` → `specs[].spec` / `typical` (and `specStandard`) | both filled from certificates; a commodity with no `spec` on any row shows typical only, on the page and in its PDF |
 | Privacy / Terms | `src/pages/privacy.astro`, `terms.astro` | holding copy until Dhanesh's text |
 | Remove the camera overlay | see "Tuning camera stops" | dev only, already excluded from the build |
 | Scroll videos | drop renders in `public/media/video/`, add `video=... scrub` to the `Media` slots | optional upgrade |
